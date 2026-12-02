@@ -3,7 +3,8 @@
 import React, { useState, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { toast } from '../../context/ToastContext';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQueryClient, useQuery } from '@tanstack/react-query';
+import { Category } from '../../types';
 import { api } from '../../lib/api-client';
 import { CompanyLogo } from '../ui/CompanyLogo';
 import { Button } from '../ui/Button';
@@ -18,7 +19,7 @@ import {
   Maximize2,
 } from 'lucide-react';
 import Link from 'next/link';
-import { STATIC_CATEGORIES } from '../../constants/categories';
+
 
 type PostType = 'update' | 'product' | 'news';
 
@@ -32,11 +33,25 @@ export function CreatePostBox() {
   const { user, role, company } = useAuth();
   const queryClient = useQueryClient();
 
+  const { data: categoriesData } = useQuery({
+    queryKey: ['categories'],
+    queryFn: () => api.get<{ data: Category[] }>('/api/categories'),
+  });
+  const categories = categoriesData?.data || [];
+
   const [postType, setPostType] = useState<PostType>('update');
   const [content, setContent] = useState('');
   const [categorySlug, setCategorySlug] = useState<string>(
-    company?.category?.slug || STATIC_CATEGORIES[0].slug
+    company?.category?.slug || ''
   );
+
+  React.useEffect(() => {
+    if (company?.category?.slug) {
+      setCategorySlug(company.category.slug);
+    } else if (!categorySlug && categories.length > 0) {
+      setCategorySlug(categories[0].slug);
+    }
+  }, [company?.category?.slug, categories]);
   const [images, setImages] = useState<string[]>([]);
   const [isUploading, setIsUploading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -251,7 +266,7 @@ export function CreatePostBox() {
           <div className="space-y-1.5">
             <span className="text-xs font-medium text-ink-muted">Industry Category</span>
             <div className="flex items-center gap-1.5 flex-wrap max-h-36 overflow-y-auto no-scrollbar py-0.5">
-              {STATIC_CATEGORIES.map((c) => (
+              {categories.map((c) => (
                 <button
                   key={c.slug}
                   type="button"

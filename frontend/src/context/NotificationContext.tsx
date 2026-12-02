@@ -173,12 +173,23 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
         }, 6000);
       };
 
+      const handleCategoriesUpdated = () => {
+        // Automatically invalidate categories and dependent marketplace queries in real-time
+        queryClient.invalidateQueries({ queryKey: ['categories'] });
+        queryClient.invalidateQueries({ queryKey: ['top-sectors'] });
+        queryClient.invalidateQueries({ queryKey: ['products'] });
+        queryClient.invalidateQueries({ queryKey: ['companies'] });
+        queryClient.invalidateQueries({ queryKey: ['feed'] });
+      };
+
       socket.on('inquiry:message', handleNewInquiryMessage);
+      socket.on('categories:updated', handleCategoriesUpdated);
 
       return () => {
         socket.off('connect', handleSocketConnect);
         socket.off('notification:new', handleNewNotification);
         socket.off('inquiry:message', handleNewInquiryMessage);
+        socket.off('categories:updated', handleCategoriesUpdated);
       };
     }
 

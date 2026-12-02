@@ -156,13 +156,18 @@ export default function ProductDetailPage() {
                     </div>
                   )}
 
-                  {product.category && (
-                    <div className="absolute top-3 left-3">
-                      <Badge variant="primary" size="sm" className="bg-white/95 backdrop-blur shadow-sm text-primary-700">
+                  <div className="absolute top-3 left-3 flex flex-wrap gap-1.5 items-center">
+                    {product.category && (
+                      <Badge variant="primary" size="sm" className="bg-white/95 backdrop-blur shadow-sm text-primary-700 font-bold">
                         {product.category.name}
                       </Badge>
-                    </div>
-                  )}
+                    )}
+                    {product.subcategory && (
+                      <Badge variant="secondary" size="sm" className="bg-slate-900/90 text-white backdrop-blur shadow-sm font-semibold">
+                        {product.subcategory.name}
+                      </Badge>
+                    )}
+                  </div>
                 </div>
 
                 {/* Thumbnails row */}
@@ -328,6 +333,12 @@ export default function ProductDetailPage() {
                       <div className="space-y-1">
                         <span className="text-slate-400 font-medium">Industry Category</span>
                         <p className="font-semibold text-slate-800">{product.category.name}</p>
+                      </div>
+                    )}
+                    {product.subcategory && (
+                      <div className="space-y-1">
+                        <span className="text-slate-400 font-medium">Subcategory</span>
+                        <p className="font-semibold text-slate-800">{product.subcategory.name}</p>
                       </div>
                     )}
                   </div>

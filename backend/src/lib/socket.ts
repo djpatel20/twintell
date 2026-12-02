@@ -129,3 +129,16 @@ export function emitInquiryMessageToUser(userId: string, data: any): void {
   io.to(room).emit('inquiry:message', data);
   logger.info({ userId, room, inquiryId: data?.inquiryId }, 'Dispatched real-time inquiry chat message via Socket.io');
 }
+
+/**
+ * Broadcasts an event to all connected sockets that categories/subcategories have been updated.
+ */
+export function broadcastCategoriesUpdated(data?: any): void {
+  if (!io) {
+    logger.warn('Socket.io not initialized; skipped categories:updated broadcast');
+    return;
+  }
+
+  io.emit('categories:updated', data);
+  logger.info('Dispatched real-time categories:updated broadcast via Socket.io');
+}

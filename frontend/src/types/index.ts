@@ -26,11 +26,28 @@ export interface User {
   company?: Company | null;
 }
 
+export interface Subcategory {
+  id: string;
+  categoryId: string;
+  name: string;
+  slug: string;
+  isActive?: boolean;
+  productsCount?: number;
+}
+
 export interface Category {
   id: string;
   name: string;
   slug: string;
   icon: string | null;
+  isActive?: boolean;
+  subcategories?: Subcategory[];
+  stats?: {
+    companiesCount: number;
+    productsCount: number;
+    postsCount: number;
+    totalReferences: number;
+  };
 }
 
 export interface TopSector {
@@ -51,6 +68,8 @@ export interface Company {
   coverUrl: string | null;
   businessType: string;
   categoryId: string | null;
+  subcategoryId?: string | null;
+  customSubcategory?: string | null;
   city: string;
   state: string;
   description: string | null;
@@ -62,6 +81,7 @@ export interface Company {
   createdAt: string;
   updatedAt: string;
   category?: Category | null;
+  subcategory?: Subcategory | null;
   isFollowing?: boolean;
 }
 
@@ -69,6 +89,7 @@ export interface Product {
   id: string;
   companyId: string;
   categoryId: string | null;
+  subcategoryId?: string | null;
   title: string;
   description: string | null;
   price: number | null;
@@ -83,6 +104,7 @@ export interface Product {
   updatedAt: string;
   company?: Company;
   category?: Category | null;
+  subcategory?: Subcategory | null;
 }
 
 export interface Post {
@@ -344,5 +366,28 @@ export interface SponsoredAd {
   } | null;
 }
 
+export interface AdminSubcategory {
+  id?: string;
+  categoryId?: string;
+  name: string;
+  slug?: string;
+  isActive: boolean;
+  isDeleted?: boolean;
+  productsCount?: number;
+}
 
-
+export interface AdminCategory {
+  id?: string;
+  name: string;
+  slug?: string;
+  icon?: string | null;
+  isActive: boolean;
+  isDeleted?: boolean;
+  stats?: {
+    companiesCount: number;
+    productsCount: number;
+    postsCount: number;
+    totalReferences: number;
+  };
+  subcategories: AdminSubcategory[];
+}

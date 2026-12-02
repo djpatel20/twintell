@@ -25,6 +25,8 @@ export class SearchService {
                 { businessType: { contains: term, mode: 'insensitive' } },
                 { description: { contains: term, mode: 'insensitive' } },
                 { tags: { has: term } },
+                { customSubcategory: { contains: term, mode: 'insensitive' } },
+                { subcategory: { name: { contains: term, mode: 'insensitive' } } },
               ],
             },
             take: limit,
@@ -50,6 +52,7 @@ export class SearchService {
                 { material: { contains: term, mode: 'insensitive' } },
                 { usage: { contains: term, mode: 'insensitive' } },
                 { tags: { has: term } },
+                { subcategory: { name: { contains: term, mode: 'insensitive' } } },
               ],
             },
             take: limit,
@@ -57,6 +60,9 @@ export class SearchService {
             include: {
               category: {
                 select: { id: true, name: true, slug: true, icon: true },
+              },
+              subcategory: {
+                select: { id: true, name: true, slug: true },
               },
               company: {
                 select: {

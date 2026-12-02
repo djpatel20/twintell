@@ -4,10 +4,11 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '../../../context/AuthContext';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQueryClient, useQuery } from '@tanstack/react-query';
+import { Category } from '../../../types';
 import { api } from '../../../lib/api-client';
 import { toast } from '../../../context/ToastContext';
-import { STATIC_CATEGORIES, getCategoryBySlug } from '../../../constants/categories';
+
 import { AppShell } from '../../../components/layout/AppShell';
 import { Avatar } from '../../../components/ui/Avatar';
 import { Button } from '../../../components/ui/Button';
@@ -35,10 +36,25 @@ export default function CreatePostPage() {
   const { user, role, company, isLoading } = useAuth();
   const queryClient = useQueryClient();
 
+  const { data: categoriesData } = useQuery({
+    queryKey: ['categories'],
+    queryFn: () => api.get<{ data: Category[] }>('/api/categories'),
+  });
+
+  const categories = categoriesData?.data || [];
+
   const [content, setContent] = useState('');
   const [categorySlug, setCategorySlug] = useState<string>(
-    company?.category?.slug || STATIC_CATEGORIES[0].slug
+    company?.category?.slug || ''
   );
+
+  useEffect(() => {
+    if (company?.category?.slug) {
+      setCategorySlug(company.category.slug);
+    } else if (!categorySlug && categories.length > 0) {
+      setCategorySlug(categories[0].slug);
+    }
+  }, [company?.category?.slug, categories]);
 
   useEffect(() => {
     if (company?.category?.slug) {
@@ -225,7 +241,7 @@ export default function CreatePostPage() {
     }
   };
 
-  const selectedCategory = getCategoryBySlug(categorySlug) || STATIC_CATEGORIES[0];
+  const selectedCategory = categories.find((c) => c.slug === categorySlug) || categories[0];
 
   return (
     <AppShell showRightSidebar={false}>
@@ -330,7 +346,7 @@ export default function CreatePostPage() {
                   )}
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  {STATIC_CATEGORIES.map((cat) => (
+                  {categories.map((cat) => (
                     <button
                       key={cat.slug}
                       type="button"

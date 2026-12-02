@@ -4,12 +4,57 @@ import { AppError } from '../../middleware/error-handler';
 import { Prisma } from '@prisma/client';
 import { AuthUser } from '../../middleware/auth';
 
+function generateSlug(text: string): string {
+  return text
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, '')
+    .replace(/[\s_-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+async function resolveSubcategoryId(
+  categoryId: string | null | undefined,
+  subcategoryId: string | null | undefined,
+  customSubcategoryName: string | null | undefined
+): Promise<string | null | undefined> {
+  if (customSubcategoryName && customSubcategoryName.trim() && categoryId) {
+    const trimmedName = customSubcategoryName.trim();
+    let sub = await prisma.subcategory.findFirst({
+      where: {
+        categoryId,
+        name: { equals: trimmedName, mode: 'insensitive' },
+      },
+    });
+
+    if (!sub) {
+      const baseSlug = generateSlug(trimmedName) || 'subcategory';
+      let subSlug = baseSlug;
+      let counter = 1;
+      while (await prisma.subcategory.findFirst({ where: { categoryId, slug: subSlug } })) {
+        subSlug = `${baseSlug}-${counter++}`;
+      }
+
+      sub = await prisma.subcategory.create({
+        data: {
+          categoryId,
+          name: trimmedName,
+          slug: subSlug,
+          isActive: true,
+        },
+      });
+    }
+    return sub.id;
+  }
+  return subcategoryId;
+}
+
 export class ProductsService {
   /**
-   * Retrieves paginated products catalog with category and company details.
+   * Retrieves paginated products catalog with category, subcategory and company details.
    */
   async getProducts(query: ProductsQueryInput) {
-    const { category, companyId, cursor, limit } = query;
+    const { category, subcategory, companyId, cursor, limit } = query;
 
     const where: Prisma.ProductWhereInput = {};
 
@@ -31,7 +76,17 @@ export class ProductsService {
       }
     }
 
-    // 3. Cursor pagination
+    // 3. Subcategory filter
+    if (subcategory && subcategory !== 'ALL') {
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(subcategory);
+      if (isUuid) {
+        where.subcategoryId = subcategory;
+      } else {
+        where.subcategory = { slug: subcategory };
+      }
+    }
+
+    // 4. Cursor pagination
     if (cursor) {
       const cursorDate = new Date(cursor);
       if (!isNaN(cursorDate.getTime())) {
@@ -41,7 +96,7 @@ export class ProductsService {
       }
     }
 
-    // 4. Query
+    // 5. Query
     const products = await prisma.product.findMany({
       where,
       orderBy: { createdAt: 'desc' },
@@ -53,6 +108,13 @@ export class ProductsService {
             name: true,
             slug: true,
             icon: true,
+          },
+        },
+        subcategory: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
           },
         },
         company: {
@@ -88,6 +150,7 @@ export class ProductsService {
       where: { id },
       include: {
         category: true,
+        subcategory: true,
         company: {
           select: {
             id: true,
@@ -136,6 +199,12 @@ export class ProductsService {
    * Creates a new product for an authenticated company.
    */
   async createProduct(companyId: string, input: CreateProductInput) {
+    const finalSubcategoryId = await resolveSubcategoryId(
+      input.categoryId,
+      input.subcategoryId,
+      input.customSubcategoryName
+    );
+
     const product = await prisma.product.create({
       data: {
         companyId,
@@ -150,9 +219,11 @@ export class ProductsService {
         sizes: input.sizes,
         usage: input.usage,
         categoryId: input.categoryId || undefined,
+        subcategoryId: finalSubcategoryId || undefined,
       },
       include: {
         category: true,
+        subcategory: true,
         company: {
           select: {
             id: true,
@@ -189,6 +260,12 @@ export class ProductsService {
       throw new AppError('You can only edit products belonging to your own company.', 403, 'FORBIDDEN');
     }
 
+    const finalSubcategoryId = await resolveSubcategoryId(
+      input.categoryId !== undefined ? input.categoryId : existing.categoryId,
+      input.subcategoryId !== undefined ? input.subcategoryId : existing.subcategoryId,
+      input.customSubcategoryName
+    );
+
     const updated = await prisma.product.update({
       where: { id: productId },
       data: {
@@ -203,9 +280,11 @@ export class ProductsService {
         ...(input.sizes !== undefined && { sizes: input.sizes }),
         ...(input.usage !== undefined && { usage: input.usage }),
         ...(input.categoryId !== undefined && { categoryId: input.categoryId || undefined }),
+        ...(finalSubcategoryId !== undefined && { subcategoryId: finalSubcategoryId || null }),
       },
       include: {
         category: true,
+        subcategory: true,
         company: {
           select: {
             id: true,

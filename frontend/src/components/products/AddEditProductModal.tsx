@@ -11,10 +11,8 @@ import {
   X,
   Package,
   AlertCircle,
-  CheckCircle2,
   Image as ImageIcon,
   Loader2,
-  Plus,
   UploadCloud,
 } from 'lucide-react';
 
@@ -38,6 +36,7 @@ export function AddEditProductModal({
 
   const [title, setTitle] = useState(product?.title || '');
   const [categoryId, setCategoryId] = useState(product?.categoryId || '');
+  const [subcategoryId, setSubcategoryId] = useState(product?.subcategoryId || '');
   const [price, setPrice] = useState(product?.price ? String(product.price) : '');
   const [priceUnit, setPriceUnit] = useState(product?.priceUnit || 'piece');
   const [moq, setMoq] = useState(product?.moq ? String(product.moq) : '');
@@ -51,20 +50,25 @@ export function AddEditProductModal({
   const [isUploading, setIsUploading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [showUrlInput, setShowUrlInput] = useState(false);
-  const [imageUrlInput, setImageUrlInput] = useState('');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Fetch Categories for dropdown
+  // Fetch Categories with Subcategories for dynamic dropdowns
   const { data: categoriesData } = useQuery({
     queryKey: ['categories'],
     queryFn: () => api.get<{ data: Category[] }>('/api/categories'),
   });
 
   const categories = categoriesData?.data || [];
+  const selectedCategory = categories.find((c) => c.id === categoryId);
+  const availableSubcategories = selectedCategory?.subcategories || [];
 
   if (!isOpen) return null;
+
+  const handleCategoryChange = (newCatId: string) => {
+    setCategoryId(newCatId);
+    setSubcategoryId('');
+  };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -118,23 +122,6 @@ export function AddEditProductModal({
     }
   };
 
-  const handleAddImageUrl = () => {
-    if (!imageUrlInput.trim()) return;
-    if (images.length >= 6) {
-      setErrorMsg('A maximum of 6 images can be attached per product.');
-      return;
-    }
-    try {
-      new URL(imageUrlInput.trim());
-      setImages((prev) => [...prev, imageUrlInput.trim()]);
-      setImageUrlInput('');
-      setShowUrlInput(false);
-      setErrorMsg(null);
-    } catch {
-      setErrorMsg('Please enter a valid image URL (e.g. https://...)');
-    }
-  };
-
   const removeImage = (indexToRemove: number) => {
     setImages((prev) => prev.filter((_, idx) => idx !== indexToRemove));
   };
@@ -158,6 +145,7 @@ export function AddEditProductModal({
       const payload = {
         title: title.trim(),
         categoryId: categoryId || null,
+        subcategoryId: subcategoryId || null,
         price: price.trim() ? parseFloat(price.trim()) : null,
         priceUnit: priceUnit.trim() || null,
         moq: moq.trim() ? parseInt(moq.trim(), 10) : null,
@@ -233,30 +221,62 @@ export function AddEditProductModal({
             </div>
           )}
 
-          {/* Title & Category */}
+          {/* Product Title */}
+          <div>
+            <label className="block text-xs font-bold text-slate-800 mb-1">
+              Product Title <span className="text-rose-500">*</span>
+            </label>
+            <Input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="e.g. 5-Ply Corrugated Mailer Boxes"
+              required
+            />
+          </div>
+
+          {/* Category & Cascading Subcategory Dropdowns */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-bold text-slate-800 mb-1">
-                Product Title <span className="text-rose-500">*</span>
+                Category
               </label>
-              <Input
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. 5-Ply Corrugated Mailer Boxes"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-800 mb-1">Category</label>
               <select
                 value={categoryId}
-                onChange={(e) => setCategoryId(e.target.value)}
+                onChange={(e) => handleCategoryChange(e.target.value)}
                 className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
               >
                 <option value="">Select a category...</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-800 mb-1">
+                Subcategory
+                {categoryId && availableSubcategories.length === 0 && (
+                  <span className="text-[10px] text-slate-400 font-normal ml-1.5">(No subcategories)</span>
+                )}
+              </label>
+              <select
+                value={subcategoryId}
+                onChange={(e) => setSubcategoryId(e.target.value)}
+                disabled={!categoryId || availableSubcategories.length === 0}
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <option value="">
+                  {!categoryId
+                    ? 'First select a category...'
+                    : availableSubcategories.length === 0
+                    ? 'No subcategories available'
+                    : 'Select a subcategory...'}
+                </option>
+                {availableSubcategories.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
                   </option>
                 ))}
               </select>
@@ -278,75 +298,71 @@ export function AddEditProductModal({
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-800 mb-1">Price Unit</label>
-              <select
+              <label className="block text-xs font-bold text-slate-800 mb-1">
+                Price Unit
+              </label>
+              <Input
                 value={priceUnit}
                 onChange={(e) => setPriceUnit(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
-              >
-                <option value="piece">Per Piece</option>
-                <option value="kg">Per Kg</option>
-                <option value="meter">Per Meter</option>
-                <option value="ton">Per Ton</option>
-                <option value="box">Per Box</option>
-                <option value="set">Per Set</option>
-                <option value="pack">Per Pack</option>
-              </select>
+                placeholder="piece, kg, box, meter"
+              />
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-800 mb-1">
-                Min. Order Qty (MOQ)
+                MOQ (Units)
               </label>
               <Input
                 type="number"
                 value={moq}
                 onChange={(e) => setMoq(e.target.value)}
-                placeholder="e.g. 1000"
-              />
-            </div>
-          </div>
-
-          {/* Specifications: Material, Sizes, Usage */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label className="block text-xs font-bold text-slate-800 mb-1">Material</label>
-              <Input
-                value={material}
-                onChange={(e) => setMaterial(e.target.value)}
-                placeholder="e.g. Kraft Paper + PLA"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-800 mb-1">Dimensions / Sizes</label>
-              <Input
-                value={sizes}
-                onChange={(e) => setSizes(e.target.value)}
-                placeholder="e.g. Custom, 250g, 500g"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-800 mb-1">Primary Usage</label>
-              <Input
-                value={usage}
-                onChange={(e) => setUsage(e.target.value)}
-                placeholder="e.g. E-Commerce, Food, Cosmetics"
+                placeholder="e.g. 500"
               />
             </div>
           </div>
 
           {/* Description */}
           <div>
-            <label className="block text-xs font-bold text-slate-800 mb-1">Product Description</label>
+            <label className="block text-xs font-bold text-slate-800 mb-1">
+              Product Description & Specifications
+            </label>
             <textarea
+              rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              rows={3}
-              placeholder="Highlight technical specifications, customization options, certifications, and delivery timelines..."
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all resize-none"
+              placeholder="Provide technical specifications, dimensions, materials, and wholesale capabilities..."
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 resize-none"
             />
           </div>
 
-          {/* Tags */}
+          {/* Specs Details */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-slate-800 mb-1">Material</label>
+              <Input
+                value={material}
+                onChange={(e) => setMaterial(e.target.value)}
+                placeholder="e.g. Virgin Kraft Paper"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-800 mb-1">Sizes / Specs</label>
+              <Input
+                value={sizes}
+                onChange={(e) => setSizes(e.target.value)}
+                placeholder="e.g. 10x8x4 inches"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-800 mb-1">Usage / Industry</label>
+              <Input
+                value={usage}
+                onChange={(e) => setUsage(e.target.value)}
+                placeholder="e.g. E-Commerce Dispatch"
+              />
+            </div>
+          </div>
+
+          {/* Search Tags */}
           <div>
             <label className="block text-xs font-bold text-slate-800 mb-1">
               Search Tags (comma-separated)

@@ -82,6 +82,12 @@ export const api = {
       body: body ? JSON.stringify(body) : undefined,
     }),
 
+  put: <T = any>(endpoint: string, body?: any) =>
+    apiClient<T>(endpoint, {
+      method: 'PUT',
+      body: body ? JSON.stringify(body) : undefined,
+    }),
+
   patch: <T = any>(endpoint: string, body?: any) =>
     apiClient<T>(endpoint, {
       method: 'PATCH',

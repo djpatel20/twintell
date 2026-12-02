@@ -43,4 +43,10 @@ router.delete('/moderation/posts/:id', requireAuth, requireAdmin, adminControlle
 router.get('/moderation/products', requireAuth, requireAdmin, adminController.getModerationProductsHandler);
 router.delete('/moderation/products/:id', requireAuth, requireAdmin, adminController.deleteModerationProductHandler);
 
+// 6. Dynamic Category & Subcategory Management
+router.get('/categories', requireAuth, requireAdmin, adminController.getAdminCategoriesHandler);
+router.post('/categories/check-references', requireAuth, requireAdmin, adminController.checkCategoryReferencesHandler);
+router.put('/categories/sync', requireAuth, requireAdmin, adminController.syncCategoriesHandler);
+router.post('/categories/sync', requireAuth, requireAdmin, adminController.syncCategoriesHandler);
+
 export default router;

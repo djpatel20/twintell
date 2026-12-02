@@ -35,6 +35,8 @@ export default function OnboardingPage() {
   const [companyName, setCompanyName] = useState('');
   const [businessType, setBusinessType] = useState('Manufacturer');
   const [categoryId, setCategoryId] = useState('');
+  const [subcategoryId, setSubcategoryId] = useState('');
+  const [customSubcategoryName, setCustomSubcategoryName] = useState('');
   const [city, setCity] = useState('');
   const [state, setState] = useState('');
   const [description, setDescription] = useState('');
@@ -146,6 +148,11 @@ export default function OnboardingPage() {
           name: companyName,
           businessType,
           categoryId: categoryId || undefined,
+          subcategoryId: subcategoryId && subcategoryId !== '__CUSTOM__' ? subcategoryId : undefined,
+          customSubcategoryName:
+            subcategoryId === '__CUSTOM__' && customSubcategoryName.trim()
+              ? customSubcategoryName.trim()
+              : undefined,
           city,
           state,
           description: description || undefined,
@@ -368,7 +375,11 @@ export default function OnboardingPage() {
                   <label className="text-xs font-semibold text-slate-700">Primary Industry Category</label>
                   <select
                     value={categoryId}
-                    onChange={(e) => setCategoryId(e.target.value)}
+                    onChange={(e) => {
+                      setCategoryId(e.target.value);
+                      setSubcategoryId('');
+                      setCustomSubcategoryName('');
+                    }}
                     className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                   >
                     {categories.map((c) => (
@@ -377,6 +388,43 @@ export default function OnboardingPage() {
                       </option>
                     ))}
                   </select>
+                </div>
+
+                <div className="w-full flex flex-col gap-1.5 sm:col-span-2">
+                  <label className="text-xs font-semibold text-slate-700">
+                    Subcategory <span className="text-slate-400 font-normal">(Optional)</span>
+                  </label>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <select
+                      value={subcategoryId}
+                      onChange={(e) => {
+                        setSubcategoryId(e.target.value);
+                        if (e.target.value !== '__CUSTOM__') {
+                          setCustomSubcategoryName('');
+                        }
+                      }}
+                      disabled={!categoryId}
+                      className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 disabled:opacity-50"
+                    >
+                      <option value="">Select suggested subcategory...</option>
+                      {(categories.find((c) => c.id === categoryId)?.subcategories || []).map((sub) => (
+                        <option key={sub.id} value={sub.id}>
+                          {sub.name}
+                        </option>
+                      ))}
+                      <option value="__CUSTOM__">Other (Enter custom subcategory)</option>
+                    </select>
+                    {subcategoryId === '__CUSTOM__' && (
+                      <input
+                        type="text"
+                        value={customSubcategoryName}
+                        onChange={(e) => setCustomSubcategoryName(e.target.value)}
+                        placeholder="Type your subcategory..."
+                        maxLength={100}
+                        className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+                      />
+                    )}
+                  </div>
                 </div>
 
                 <Input

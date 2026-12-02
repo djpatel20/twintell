@@ -4,12 +4,21 @@ import { AppError } from '../../middleware/error-handler';
 import { Prisma } from '@prisma/client';
 import { notificationsService } from '../notifications/notifications.service';
 
+function generateSlug(text: string): string {
+  return text
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, '')
+    .replace(/[\s_-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 export class CompanyService {
   /**
    * Retrieves paginated companies for the Business Directory.
    */
   async getCompanies(userId: string | null | undefined, query: CompaniesQueryInput) {
-    const { category, city, cursor, limit } = query;
+    const { category, subcategory, city, cursor, limit } = query;
 
     const where: Prisma.CompanyWhereInput = {};
 
@@ -23,6 +32,16 @@ export class CompanyService {
         ];
       } else {
         where.category = { slug: category };
+      }
+    }
+
+    // 1b. Subcategory filter (by slug or UUID)
+    if (subcategory && subcategory !== 'ALL') {
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(subcategory);
+      if (isUuid) {
+        where.subcategoryId = subcategory;
+      } else {
+        where.subcategory = { slug: subcategory };
       }
     }
 
@@ -46,6 +65,13 @@ export class CompanyService {
             name: true,
             slug: true,
             icon: true,
+          },
+        },
+        subcategory: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
           },
         },
         _count: {
@@ -154,6 +180,7 @@ export class CompanyService {
       where: { slug },
       include: {
         category: true,
+        subcategory: true,
         user: {
           select: {
             id: true,
@@ -344,12 +371,30 @@ export class CompanyService {
       throw new AppError('Company profile not found for this account.', 404, 'NOT_FOUND');
     }
 
+    const trimmedCustomSubcategory =
+      input.customSubcategoryName !== undefined
+        ? input.customSubcategoryName?.trim() || null
+        : undefined;
+
+    let targetSubcategoryId = input.subcategoryId;
+    let targetCustomSubcategory = trimmedCustomSubcategory;
+
+    if (trimmedCustomSubcategory) {
+      // Custom subcategory is stored only on the company, never added to the official Subcategory table
+      targetSubcategoryId = null;
+    } else if (input.subcategoryId) {
+      // Official subcategory selected: clear any previous custom subcategory
+      targetCustomSubcategory = null;
+    }
+
     const updated = await prisma.company.update({
       where: { id: company.id },
       data: {
         ...(input.name !== undefined && { name: input.name }),
         ...(input.businessType !== undefined && { businessType: input.businessType }),
         ...(input.categoryId !== undefined && { categoryId: input.categoryId }),
+        ...(targetSubcategoryId !== undefined && { subcategoryId: targetSubcategoryId }),
+        ...(targetCustomSubcategory !== undefined && { customSubcategory: targetCustomSubcategory }),
         ...(input.city !== undefined && { city: input.city }),
         ...(input.state !== undefined && { state: input.state }),
         ...(input.description !== undefined && { description: input.description }),
@@ -364,6 +409,7 @@ export class CompanyService {
       } as any,
       include: {
         category: true,
+        subcategory: true,
       },
     });
 

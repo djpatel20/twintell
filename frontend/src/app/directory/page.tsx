@@ -25,6 +25,7 @@ function DirectoryContent() {
   const urlCategory = searchParams.get('category');
 
   const [selectedCategory, setSelectedCategory] = useState<string>(urlCategory || 'ALL');
+  const [selectedSubcategory, setSelectedSubcategory] = useState<string>('ALL');
   const [cityInput, setCityInput] = useState<string>('');
   const [activeCity, setActiveCity] = useState<string>('');
   const bottomSentinelRef = useRef<HTMLDivElement>(null);
@@ -32,6 +33,7 @@ function DirectoryContent() {
   useEffect(() => {
     if (urlCategory) {
       setSelectedCategory(urlCategory);
+      setSelectedSubcategory('ALL');
     }
   }, [urlCategory]);
 
@@ -43,6 +45,10 @@ function DirectoryContent() {
   });
 
   const categories = categoriesData?.data || [];
+  const activeCategoryObj = categories.find(
+    (c) => c.slug === selectedCategory || c.id === selectedCategory
+  );
+  const availableSubcategories = activeCategoryObj?.subcategories || [];
 
   // 2. Fetch Directory Companies with Infinite Scroll and Caching
   const {
@@ -55,11 +61,14 @@ function DirectoryContent() {
     isFetchingNextPage,
     refetch,
   } = useInfiniteQuery({
-    queryKey: ['directory-companies', selectedCategory, activeCity],
+    queryKey: ['directory-companies', selectedCategory, selectedSubcategory, activeCity],
     queryFn: async ({ pageParam }) => {
       const params: Record<string, any> = {};
       if (selectedCategory !== 'ALL') {
         params.category = selectedCategory;
+      }
+      if (selectedSubcategory !== 'ALL') {
+        params.subcategory = selectedSubcategory;
       }
       if (activeCity) {
         params.city = activeCity;
@@ -179,7 +188,10 @@ function DirectoryContent() {
             <TopicChip
               label="All Industries"
               isSelected={selectedCategory === 'ALL'}
-              onClick={() => setSelectedCategory('ALL')}
+              onClick={() => {
+                setSelectedCategory('ALL');
+                setSelectedSubcategory('ALL');
+              }}
             />
             {categories.map((cat) => (
               <TopicChip
@@ -187,10 +199,31 @@ function DirectoryContent() {
                 label={cat.name}
                 topicId={cat.slug}
                 isSelected={selectedCategory === cat.slug || selectedCategory === cat.id}
-                onClick={() => setSelectedCategory(cat.slug)}
+                onClick={() => {
+                  setSelectedCategory(cat.slug);
+                  setSelectedSubcategory('ALL');
+                }}
               />
             ))}
           </div>
+
+          {selectedCategory !== 'ALL' && availableSubcategories.length > 0 && (
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+              <TopicChip
+                label="All Subcategories"
+                isSelected={selectedSubcategory === 'ALL'}
+                onClick={() => setSelectedSubcategory('ALL')}
+              />
+              {availableSubcategories.map((sub) => (
+                <TopicChip
+                  key={sub.id}
+                  label={sub.name}
+                  isSelected={selectedSubcategory === sub.slug || selectedSubcategory === sub.id}
+                  onClick={() => setSelectedSubcategory(sub.slug)}
+                />
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Directory Results Grid */}

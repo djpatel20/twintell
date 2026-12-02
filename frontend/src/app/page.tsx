@@ -19,12 +19,9 @@ import { SponsoredAdCard } from '../components/feed/SponsoredAdCard';
 import { api } from '../lib/api-client';
 import { Post, SponsoredAd } from '../types';
 import { AlertCircle, RefreshCw, Loader2 } from 'lucide-react';
-import { STATIC_CATEGORIES } from '../constants/categories';
+import { Category } from '../types';
 
-const FILTER_CATEGORIES = [
-  { id: 'ALL', label: 'All Industries' },
-  ...STATIC_CATEGORIES.map((c) => ({ id: c.slug, label: c.name })),
-];
+
 
 const FEED_TABS = [
   { id: 'for-you', label: 'For You' },
@@ -33,6 +30,18 @@ const FEED_TABS = [
 
 export default function HomePage() {
   const { user, isLoading: authLoading } = useAuth();
+
+  // Fetch dynamic categories from database
+  const { data: categoriesData } = useQuery({
+    queryKey: ['categories'],
+    queryFn: () => api.get<{ data: Category[] }>('/api/categories'),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const FILTER_CATEGORIES = [
+    { id: 'ALL', label: 'All Industries' },
+    ...(categoriesData?.data || []).map((c) => ({ id: c.slug, label: c.name })),
+  ];
   const [activeTab, setActiveTab] = useState<'for-you' | 'following'>('for-you');
   const [selectedTopic, setSelectedTopic] = useState('ALL');
   const [showNewPill, setShowNewPill] = useState(false);

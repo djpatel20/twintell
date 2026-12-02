@@ -9,7 +9,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api-client';
 import { CompanyLogo } from '../ui/CompanyLogo';
 import { VerifiedBadge } from '../ui/Badge';
-import { TopicChip, CATEGORY_COLORS } from '../ui/TopicChip';
+import { TopicChip, getCategoryColor } from '../ui/TopicChip';
 import { Button } from '../ui/Button';
 import { ImageLightbox } from '../ui/ImageLightbox';
 import {
@@ -101,8 +101,8 @@ export function PostCard({ post, onPostDeleted }: PostCardProps) {
   const displayCategorySlug = post.category?.slug || post.company?.category?.slug;
   const displayCategoryName = post.category?.name || post.company?.category?.name || post.topic?.replace(/_/g, ' ').toLowerCase();
   const categoryColor =
-    (displayCategorySlug && CATEGORY_COLORS[displayCategorySlug]) ||
-    (post.topic && CATEGORY_COLORS[post.topic]) ||
+    getCategoryColor(displayCategorySlug) ||
+    getCategoryColor(post.topic) ||
     'var(--cobalt)';
 
   const handleLikeToggle = async () => {

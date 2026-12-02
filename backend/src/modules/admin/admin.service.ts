@@ -4,6 +4,9 @@ import {
   OverrideSubscriptionInput,
   CreateAdInput,
   UpdateAdInput,
+  SyncCategoriesInput,
+  CheckCategoryReferencesInput,
+  syncCategoriesSchema,
 } from './admin.schema';
 
 export async function getAdminStats() {
@@ -487,5 +490,397 @@ export async function promoteUserToAdmin(email: string) {
   return {
     message: `User ${updated.name} (${updated.email}) is now an ADMIN.`,
     user: updated,
+  };
+}
+
+// ---------- Dynamic Category & Subcategory Management ----------
+
+function generateSlug(text: string): string {
+  return text
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, '')
+    .replace(/[\s_-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+export async function getAdminCategoriesWithSubcategories() {
+  const categories = await prisma.category.findMany({
+    orderBy: { name: 'asc' },
+    include: {
+      subcategories: {
+        orderBy: { name: 'asc' },
+        include: {
+          _count: {
+            select: { products: true, companies: true },
+          },
+        },
+      },
+      _count: {
+        select: {
+          companies: true,
+          products: true,
+          posts: true,
+        },
+      },
+    },
+  });
+
+  return {
+    data: categories.map((cat) => ({
+      id: cat.id,
+      name: cat.name,
+      slug: cat.slug,
+      icon: cat.icon,
+      isActive: cat.isActive,
+      stats: {
+        companiesCount: cat._count.companies,
+        productsCount: cat._count.products,
+        postsCount: cat._count.posts,
+        totalReferences: cat._count.companies + cat._count.products + cat._count.posts,
+      },
+      subcategories: cat.subcategories.map((sub) => ({
+        id: sub.id,
+        categoryId: sub.categoryId,
+        name: sub.name,
+        slug: sub.slug,
+        isActive: sub.isActive,
+        productsCount: sub._count.products,
+        companiesCount: sub._count.companies,
+        totalReferences: sub._count.products + sub._count.companies,
+      })),
+    })),
+  };
+}
+
+export async function checkCategoryReferences(input: CheckCategoryReferencesInput) {
+  const { categoryIds, subcategoryIds } = input;
+
+  const [categories, subcategories] = await Promise.all([
+    categoryIds.length > 0
+      ? prisma.category.findMany({
+          where: { id: { in: categoryIds } },
+          select: {
+            id: true,
+            name: true,
+            _count: {
+              select: {
+                companies: true,
+                products: true,
+                posts: true,
+              },
+            },
+          },
+        })
+      : [],
+    subcategoryIds.length > 0
+      ? prisma.subcategory.findMany({
+          where: { id: { in: subcategoryIds } },
+          select: {
+            id: true,
+            name: true,
+            _count: {
+              select: {
+                products: true,
+                companies: true,
+              },
+            },
+          },
+        })
+      : [],
+  ]);
+
+  return {
+    categories: categories.map((cat) => ({
+      id: cat.id,
+      name: cat.name,
+      productsCount: cat._count.products,
+      companiesCount: cat._count.companies,
+      postsCount: cat._count.posts,
+      hasReferences: cat._count.products + cat._count.companies + cat._count.posts > 0,
+    })),
+    subcategories: subcategories.map((sub) => ({
+      id: sub.id,
+      name: sub.name,
+      productsCount: sub._count.products,
+      companiesCount: sub._count.companies,
+      hasReferences: sub._count.products + sub._count.companies > 0,
+    })),
+  };
+}
+
+export async function syncCategoriesStructure(input: SyncCategoriesInput) {
+  const parsed = syncCategoriesSchema.parse(input);
+  const syncResult = await prisma.$transaction(async (tx) => {
+    let addedCats = 0;
+    let updatedCats = 0;
+    let deactivatedCats = 0;
+    let addedSubs = 0;
+    let updatedSubs = 0;
+    let deactivatedSubs = 0;
+
+    const existingCats = await tx.category.findMany({
+      include: {
+        subcategories: true,
+        _count: {
+          select: { companies: true, products: true, posts: true },
+        },
+      },
+    });
+
+    const existingCatMap = new Map(existingCats.map((c) => [c.id, c]));
+    const submittedCatIds = new Set<string>();
+
+    for (const catInput of parsed.categories) {
+      const isDeleted = Boolean(catInput.isDeleted);
+      const catName = catInput.name.trim();
+      let catSlug = catInput.slug?.trim() || generateSlug(catName);
+
+      if (catInput.id && existingCatMap.has(catInput.id)) {
+        submittedCatIds.add(catInput.id);
+        const existingCat = existingCatMap.get(catInput.id)!;
+        const refCount = existingCat._count.companies + existingCat._count.products + existingCat._count.posts;
+
+        if (isDeleted) {
+          if (refCount > 0) {
+            // Safe deactivation
+            await tx.category.update({
+              where: { id: catInput.id },
+              data: { isActive: false },
+            });
+            await tx.subcategory.updateMany({
+              where: { categoryId: catInput.id },
+              data: { isActive: false },
+            });
+            deactivatedCats++;
+          } else {
+            await tx.category.delete({
+              where: { id: catInput.id },
+            });
+            deactivatedCats++;
+          }
+          continue;
+        }
+
+        // Check if name changed and create clean slug if needed
+        if (existingCat.name !== catName && (!catInput.slug || existingCat.slug === catSlug)) {
+          catSlug = generateSlug(catName);
+          const conflict = await tx.category.findFirst({
+            where: { slug: catSlug, id: { not: catInput.id } },
+          });
+          if (conflict) {
+            catSlug = `${catSlug}-${catInput.id.slice(0, 4)}`;
+          }
+        }
+
+        const needsCatUpdate =
+          existingCat.name !== catName ||
+          existingCat.slug !== catSlug ||
+          (existingCat.icon || null) !== (catInput.icon || null) ||
+          existingCat.isActive !== (catInput.isActive !== false);
+
+        let targetCatId = catInput.id;
+        if (needsCatUpdate) {
+          const updatedCat = await tx.category.update({
+            where: { id: catInput.id },
+            data: {
+              name: catName,
+              slug: catSlug,
+              icon: catInput.icon || null,
+              isActive: catInput.isActive !== false,
+            },
+          });
+          targetCatId = targetCatId;
+          updatedCats++;
+        }
+
+        // Process subcategories
+        const existingSubMap = new Map(existingCat.subcategories.map((s) => [s.id, s]));
+        const submittedSubIds = new Set<string>();
+
+        for (const subInput of catInput.subcategories) {
+          const subDeleted = Boolean(subInput.isDeleted);
+          const subName = subInput.name.trim();
+          let subSlug = subInput.slug?.trim() || generateSlug(subName);
+
+          if (subInput.id && existingSubMap.has(subInput.id)) {
+            submittedSubIds.add(subInput.id);
+            const [prodRef, compRef] = await Promise.all([
+              tx.product.count({ where: { subcategoryId: subInput.id } }),
+              tx.company.count({ where: { subcategoryId: subInput.id } }),
+            ]);
+            const subRef = prodRef + compRef;
+
+            if (subDeleted) {
+              if (subRef > 0) {
+                await tx.subcategory.update({
+                  where: { id: subInput.id },
+                  data: { isActive: false },
+                });
+                deactivatedSubs++;
+              } else {
+                await tx.subcategory.delete({
+                  where: { id: subInput.id },
+                });
+                deactivatedSubs++;
+              }
+              continue;
+            }
+
+            if (existingSubMap.get(subInput.id)!.name !== subName && (!subInput.slug || existingSubMap.get(subInput.id)!.slug === subSlug)) {
+              subSlug = generateSlug(subName);
+              const subConflict = await tx.subcategory.findFirst({
+                where: { categoryId: targetCatId, slug: subSlug, id: { not: subInput.id } },
+              });
+              if (subConflict) {
+                subSlug = `${subSlug}-${subInput.id.slice(0, 4)}`;
+              }
+            }
+
+            const existingSub = existingSubMap.get(subInput.id)!;
+            const needsSubUpdate =
+              existingSub.name !== subName ||
+              existingSub.slug !== subSlug ||
+              existingSub.isActive !== (subInput.isActive !== false);
+
+            if (needsSubUpdate) {
+              await tx.subcategory.update({
+                where: { id: subInput.id },
+                data: {
+                  name: subName,
+                  slug: subSlug,
+                  isActive: subInput.isActive !== false,
+                },
+              });
+              updatedSubs++;
+            }
+          } else if (!subDeleted) {
+            // New subcategory
+            const subConflict = await tx.subcategory.findFirst({
+              where: { categoryId: targetCatId, slug: subSlug },
+            });
+            if (subConflict) {
+              subSlug = `${subSlug}-${Math.random().toString(36).substring(2, 6)}`;
+            }
+
+            await tx.subcategory.create({
+              data: {
+                categoryId: targetCatId,
+                name: subName,
+                slug: subSlug,
+                isActive: subInput.isActive !== false,
+              },
+            });
+            addedSubs++;
+          }
+        }
+
+        // Clean up or deactivate removed subcategories
+        for (const [subId] of existingSubMap) {
+          if (!submittedSubIds.has(subId)) {
+            const [prodRef, compRef] = await Promise.all([
+              tx.product.count({ where: { subcategoryId: subId } }),
+              tx.company.count({ where: { subcategoryId: subId } }),
+            ]);
+            const subRef = prodRef + compRef;
+            if (subRef > 0) {
+              await tx.subcategory.update({
+                where: { id: subId },
+                data: { isActive: false },
+              });
+              deactivatedSubs++;
+            } else {
+              await tx.subcategory.delete({
+                where: { id: subId },
+              });
+              deactivatedSubs++;
+            }
+          }
+        }
+      } else if (!isDeleted) {
+        // Completely New Category
+        let catSlugCandidate = catSlug;
+        const slugExists = await tx.category.findUnique({ where: { slug: catSlugCandidate } });
+        if (slugExists) {
+          catSlugCandidate = `${catSlugCandidate}-${Math.random().toString(36).substring(2, 6)}`;
+        }
+
+        const newCat = await tx.category.create({
+          data: {
+            name: catName,
+            slug: catSlugCandidate,
+            icon: catInput.icon || null,
+            isActive: catInput.isActive !== false,
+          },
+        });
+        addedCats++;
+
+        for (const subInput of catInput.subcategories) {
+          if (!subInput.isDeleted) {
+            const subName = subInput.name.trim();
+            let subSlug = subInput.slug?.trim() || generateSlug(subName);
+            const subConflict = await tx.subcategory.findFirst({
+              where: { categoryId: newCat.id, slug: subSlug },
+            });
+            if (subConflict) {
+              subSlug = `${subSlug}-${Math.random().toString(36).substring(2, 6)}`;
+            }
+
+            await tx.subcategory.create({
+              data: {
+                categoryId: newCat.id,
+                name: subName,
+                slug: subSlug,
+                isActive: subInput.isActive !== false,
+              },
+            });
+            addedSubs++;
+          }
+        }
+      }
+    }
+
+    // Categories in DB that were omitted from input
+    for (const [catId, existingCat] of existingCatMap) {
+      if (!submittedCatIds.has(catId)) {
+        const refCount = existingCat._count.companies + existingCat._count.products + existingCat._count.posts;
+        if (refCount > 0) {
+          await tx.category.update({
+            where: { id: catId },
+            data: { isActive: false },
+          });
+          await tx.subcategory.updateMany({
+            where: { categoryId: catId },
+            data: { isActive: false },
+          });
+          deactivatedCats++;
+        } else {
+          await tx.category.delete({
+            where: { id: catId },
+          });
+          deactivatedCats++;
+        }
+      }
+    }
+
+    return {
+      message: 'Categories and subcategories synchronized successfully.',
+      summary: {
+        addedCategories: addedCats,
+        updatedCategories: updatedCats,
+        deactivatedCategories: deactivatedCats,
+        addedSubcategories: addedSubs,
+        updatedSubcategories: updatedSubs,
+        deactivatedSubcategories: deactivatedSubs,
+      },
+    };
+  }, { maxWait: 15000, timeout: 60000 });
+
+  // Fetch the fresh category tree after transaction commit to return to caller & real-time sockets
+  const freshCategories = await getAdminCategoriesWithSubcategories();
+
+  return {
+    ...syncResult,
+    categories: freshCategories.data,
   };
 }

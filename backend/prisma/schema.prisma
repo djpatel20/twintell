@@ -62,13 +62,35 @@ model User {
 }
 
 model Category {
-  id        String    @id @default(uuid()) @db.Uuid
-  name      String    @unique // "Textiles & Clothing", "Chemicals" ...
-  slug      String    @unique
-  icon      String?
-  companies Company[]
-  products  Product[]
-  posts     Post[]
+  id            String        @id @default(uuid()) @db.Uuid
+  name          String        @unique // "Textiles & Clothing", "Chemicals" ...
+  slug          String        @unique
+  icon          String?
+  isActive      Boolean       @default(true)
+  subcategories Subcategory[]
+  companies     Company[]
+  products      Product[]
+  posts         Post[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @default(now()) @updatedAt
+}
+
+model Subcategory {
+  id         String    @id @default(uuid()) @db.Uuid
+  categoryId String    @db.Uuid
+  name       String
+  slug       String
+  isActive   Boolean   @default(true)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @default(now()) @updatedAt
+
+  category   Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  products   Product[]
+  companies  Company[]
+
+  @@unique([categoryId, name])
+  @@unique([categoryId, slug])
+  @@index([categoryId])
 }
 
 model Company {
@@ -79,7 +101,9 @@ model Company {
   logoUrl       String?
   coverUrl      String?
   businessType  String   // "Manufacturer", "Supplier", "Wholesaler"
-  categoryId    String?  @db.Uuid
+  categoryId        String?  @db.Uuid
+  subcategoryId     String?  @db.Uuid
+  customSubcategory String?
   city          String
   state         String
   description   String?
@@ -93,6 +117,7 @@ model Company {
 
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   category     Category?     @relation(fields: [categoryId], references: [id])
+  subcategory  Subcategory?  @relation(fields: [subcategoryId], references: [id], onDelete: SetNull)
   products     Product[]
   posts        Post[]
   followers    Follow[]
@@ -102,32 +127,36 @@ model Company {
   sponsoredAds SponsoredAd[]
 
   @@index([categoryId])
+  @@index([subcategoryId])
   @@index([city])
 }
 
 model Product {
-  id          String   @id @default(uuid()) @db.Uuid
-  companyId   String   @db.Uuid
-  categoryId  String?  @db.Uuid
-  title       String
-  description String?
-  price       Decimal? @db.Decimal(12, 2)
-  priceUnit   String?  // "piece", "kg"
-  moq         Int?     // Minimum order quantity
-  images      String[]
-  tags        String[] // ["Eco Friendly", "Custom Printing", "Bulk Order"]
-  material    String?
-  sizes       String?
-  usage       String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id            String       @id @default(uuid()) @db.Uuid
+  companyId     String       @db.Uuid
+  categoryId    String?      @db.Uuid
+  subcategoryId String?      @db.Uuid
+  title         String
+  description   String?
+  price         Decimal?     @db.Decimal(12, 2)
+  priceUnit     String?      // "piece", "kg"
+  moq           Int?         // Minimum order quantity
+  images        String[]
+  tags          String[]     // ["Eco Friendly", "Custom Printing", "Bulk Order"]
+  material      String?
+  sizes         String?
+  usage         String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
 
-  company   Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  category  Category? @relation(fields: [categoryId], references: [id])
-  inquiries Inquiry[]
+  company     Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  category    Category?    @relation(fields: [categoryId], references: [id])
+  subcategory Subcategory? @relation(fields: [subcategoryId], references: [id], onDelete: SetNull)
+  inquiries   Inquiry[]
 
   @@index([companyId])
   @@index([categoryId])
+  @@index([subcategoryId])
   @@index([createdAt(sort: Desc)])
 }
 

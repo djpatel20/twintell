@@ -33,6 +33,12 @@ import {
   Car,
   Laptop,
   Sparkle,
+  Cog,
+  Wrench,
+  Shirt,
+  Utensils,
+  Hammer,
+  type LucideIcon,
 } from 'lucide-react';
 
 export default function DiscoverPage() {
@@ -89,7 +95,31 @@ export default function DiscoverPage() {
     }
   };
 
-  const getCategoryIcon = (slug: string) => {
+  const ICON_NAME_MAP: Record<string, LucideIcon> = {
+    Cog,
+    Wrench,
+    Cpu,
+    Building2,
+    Factory,
+    Shirt,
+    Utensils,
+    Wheat,
+    FlaskConical,
+    Layers,
+    Hammer,
+    Package,
+    Boxes,
+    Sparkles,
+    Sparkle,
+    Car,
+    Laptop,
+    HardHat,
+  };
+
+  const getCategoryIcon = (slug: string, iconName?: string | null): LucideIcon => {
+    if (iconName && ICON_NAME_MAP[iconName]) {
+      return ICON_NAME_MAP[iconName];
+    }
     switch (slug) {
       case 'industrial-plants-machinery':
       case 'industrial-equipment-supplies':
@@ -195,7 +225,7 @@ export default function DiscoverPage() {
                   <div key={i} className="card-base p-4 h-24 animate-pulse bg-slate-100" />
                 ))
               : categories.map((cat) => {
-                  const Icon = getCategoryIcon(cat.slug);
+                  const Icon = getCategoryIcon(cat.slug, cat.icon);
                   return (
                     <Link
                       key={cat.id}

@@ -6,7 +6,7 @@ import { Product } from '../../types';
 import { Badge, VerifiedBadge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { Avatar } from '../ui/Avatar';
-import { Package, ArrowRight, Mail } from 'lucide-react';
+import { Package, Mail } from 'lucide-react';
 
 interface ProductCardProps {
   product: Product;
@@ -35,13 +35,19 @@ export function ProductCard({ product, onInquireClick }: ProductCardProps) {
             </div>
           )}
 
-          {product.category && (
-            <div className="absolute top-2 left-2">
-              <Badge variant="primary" size="sm" className="bg-white/90 backdrop-blur-xs text-primary-700 shadow-xs text-[10px]">
+          {/* Badges Overlay */}
+          <div className="absolute top-2 left-2 flex flex-col gap-1 items-start max-w-[85%]">
+            {product.category && (
+              <Badge variant="primary" size="sm" className="bg-white/95 backdrop-blur-xs text-primary-700 shadow-xs text-[10px] truncate max-w-full">
                 {product.category.name}
               </Badge>
-            </div>
-          )}
+            )}
+            {product.subcategory && (
+              <span className="bg-slate-900/80 backdrop-blur-xs text-white text-[9px] font-semibold px-1.5 py-0.5 rounded-md shadow-xs truncate max-w-full">
+                {product.subcategory.name}
+              </span>
+            )}
+          </div>
         </Link>
 
         {/* Title & Pricing */}

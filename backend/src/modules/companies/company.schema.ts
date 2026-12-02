@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 export const companiesQuerySchema = z.object({
   category: z.string().optional(),
+  subcategory: z.string().optional(),
   city: z.string().optional(),
   cursor: z.string().optional(),
   limit: z
@@ -23,6 +24,8 @@ export const updateCompanySchema = z.object({
   name: z.string().min(2, 'Company name must be at least 2 characters.').max(100).optional(),
   businessType: z.string().min(2, 'Business type must be at least 2 characters.').max(50).optional(),
   categoryId: z.string().uuid('Invalid category ID format.').nullable().optional(),
+  subcategoryId: z.string().uuid('Invalid subcategory ID format.').nullable().optional(),
+  customSubcategoryName: z.string().min(2, 'Subcategory name must be at least 2 characters.').max(100).nullable().optional(),
   city: z.string().min(2, 'City must be at least 2 characters.').max(50).optional(),
   state: z.string().min(2, 'State must be at least 2 characters.').max(50).optional(),
   description: z.string().max(1000, 'Description must not exceed 1000 characters.').nullable().optional(),

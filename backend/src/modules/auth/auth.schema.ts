@@ -19,6 +19,8 @@ export const onboardingSchema = z.discriminatedUnion('role', [
       name: z.string().min(2, 'Company name must be at least 2 characters').max(150),
       businessType: z.string().min(2, 'Business type is required').max(100), // e.g. Manufacturer, Supplier, Wholesaler
       categoryId: z.string().uuid('Valid category ID is required').optional(),
+      subcategoryId: z.string().uuid('Valid subcategory ID is required').optional(),
+      customSubcategoryName: z.string().min(2).max(100).optional(),
       city: z.string().min(2, 'City is required').max(100),
       state: z.string().min(2, 'State is required').max(100),
       description: z.string().max(1000).optional(),

@@ -911,6 +911,8 @@ function ProfileContent() {
               name: company.name,
               businessType: company.businessType,
               categoryId: company.categoryId,
+              subcategoryId: company.subcategoryId,
+              customSubcategory: company.customSubcategory,
               city: company.city,
               state: company.state,
               description: company.description,

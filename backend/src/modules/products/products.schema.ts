@@ -48,6 +48,8 @@ export const createProductSchema = z.object({
   sizes: z.string().trim().max(100).nullable().optional(),
   usage: z.string().trim().max(150).nullable().optional(),
   categoryId: z.string().uuid('Invalid category ID format.').nullable().optional(),
+  subcategoryId: z.string().uuid('Invalid subcategory ID format.').nullable().optional(),
+  customSubcategoryName: z.string().trim().min(2).max(100).nullable().optional(),
 });
 
 export const updateProductSchema = createProductSchema.partial();
@@ -58,6 +60,7 @@ export const productIdParamSchema = z.object({
 
 export const productsQuerySchema = z.object({
   category: z.string().optional(),
+  subcategory: z.string().optional(),
   companyId: z.string().uuid().optional(),
   cursor: z.string().optional(),
   limit: z

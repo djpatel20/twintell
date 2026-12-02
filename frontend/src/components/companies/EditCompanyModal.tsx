@@ -19,6 +19,8 @@ interface EditCompanyModalProps {
     name: string;
     businessType: string;
     categoryId?: string | null;
+    subcategoryId?: string | null;
+    customSubcategory?: string | null;
     city: string;
     state: string;
     description?: string | null;
@@ -41,6 +43,12 @@ export function EditCompanyModal({
   const [name, setName] = useState(initialData.name || '');
   const [businessType, setBusinessType] = useState(initialData.businessType || 'Manufacturer');
   const [categoryId, setCategoryId] = useState<string>(initialData.categoryId || '');
+  const [subcategoryId, setSubcategoryId] = useState<string>(
+    initialData.customSubcategory ? '__CUSTOM__' : (initialData.subcategoryId || '')
+  );
+  const [customSubcategoryName, setCustomSubcategoryName] = useState<string>(
+    initialData.customSubcategory || ''
+  );
   const [city, setCity] = useState(initialData.city || '');
   const [state, setState] = useState(initialData.state || '');
   const [gstin, setGstin] = useState(initialData.gstin || '');
@@ -125,6 +133,9 @@ export function EditCompanyModal({
         name: name.trim(),
         businessType: businessType.trim(),
         categoryId: categoryId || null,
+        subcategoryId: subcategoryId && subcategoryId !== '__CUSTOM__' ? subcategoryId : null,
+        customSubcategoryName:
+          subcategoryId === '__CUSTOM__' ? (customSubcategoryName.trim() || null) : null,
         city: city.trim(),
         state: state.trim(),
         description: description.trim() || null,
@@ -206,7 +217,11 @@ export function EditCompanyModal({
               </label>
               <select
                 value={categoryId}
-                onChange={(e) => setCategoryId(e.target.value)}
+                onChange={(e) => {
+                  setCategoryId(e.target.value);
+                  setSubcategoryId('');
+                  setCustomSubcategoryName('');
+                }}
                 className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
               >
                 <option value="">Select Category...</option>
@@ -216,6 +231,43 @@ export function EditCompanyModal({
                   </option>
                 ))}
               </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              Subcategory <span className="text-slate-400 font-normal">(Optional)</span>
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <select
+                value={subcategoryId}
+                onChange={(e) => {
+                  setSubcategoryId(e.target.value);
+                  if (e.target.value !== '__CUSTOM__') {
+                    setCustomSubcategoryName('');
+                  }
+                }}
+                disabled={!categoryId}
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 disabled:opacity-50"
+              >
+                <option value="">Select suggested subcategory...</option>
+                {(categories.find((c) => c.id === categoryId)?.subcategories || []).map((sub) => (
+                  <option key={sub.id} value={sub.id}>
+                    {sub.name}
+                  </option>
+                ))}
+                <option value="__CUSTOM__">Other (Enter custom subcategory)</option>
+              </select>
+              {subcategoryId === '__CUSTOM__' && (
+                <input
+                  type="text"
+                  value={customSubcategoryName}
+                  onChange={(e) => setCustomSubcategoryName(e.target.value)}
+                  placeholder="Type your subcategory..."
+                  maxLength={100}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+                />
+              )}
             </div>
           </div>
 

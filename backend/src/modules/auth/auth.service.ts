@@ -27,6 +27,7 @@ export class AuthService {
         company: {
           include: {
             category: true,
+            subcategory: true,
             subscription: {
               include: {
                 plan: true,
@@ -62,7 +63,10 @@ export class AuthService {
               coverUrl: user.company.coverUrl,
               businessType: user.company.businessType,
               categoryId: user.company.categoryId,
+              subcategoryId: user.company.subcategoryId,
+              customSubcategory: user.company.customSubcategory,
               category: user.company.category,
+              subcategory: user.company.subcategory,
               city: user.company.city,
               state: user.company.state,
               description: user.company.description,
@@ -183,6 +187,9 @@ export class AuthService {
           });
         }
 
+        const trimmedCustomSubcategory = companyData.customSubcategoryName?.trim() || null;
+        const targetSubcategoryId = trimmedCustomSubcategory ? null : (companyData.subcategoryId || null);
+
         // 2. Create the Company profile
         const newCompany = await tx.company.create({
           data: {
@@ -191,6 +198,8 @@ export class AuthService {
             slug: uniqueSlug,
             businessType: companyData.businessType,
             categoryId: companyData.categoryId || null,
+            subcategoryId: targetSubcategoryId,
+            customSubcategory: trimmedCustomSubcategory,
             city: companyData.city,
             state: companyData.state,
             description: companyData.description || null,

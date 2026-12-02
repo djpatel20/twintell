@@ -1,10 +1,13 @@
 import { Request, Response, NextFunction } from 'express';
 import * as adminService from './admin.service';
+import { broadcastCategoriesUpdated } from '../../lib/socket';
 import {
   overrideSubscriptionSchema,
   createAdSchema,
   updateAdSchema,
   promoteUserSchema,
+  syncCategoriesSchema,
+  checkCategoryReferencesSchema,
 } from './admin.schema';
 
 export async function getStatsHandler(req: Request, res: Response, next: NextFunction) {
@@ -151,6 +154,40 @@ export async function deleteModerationProductHandler(req: Request, res: Response
     const productId = req.params.id;
     const result = await adminService.deleteAdminProduct(productId);
     res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+// Category & Subcategory Management
+export async function getAdminCategoriesHandler(req: Request, res: Response, next: NextFunction) {
+  try {
+    const result = await adminService.getAdminCategoriesWithSubcategories();
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function checkCategoryReferencesHandler(req: Request, res: Response, next: NextFunction) {
+  try {
+    const input = checkCategoryReferencesSchema.parse(req.body);
+    const result = await adminService.checkCategoryReferences(input);
+    res.status(200).json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function syncCategoriesHandler(req: Request, res: Response, next: NextFunction) {
+  try {
+    const input = syncCategoriesSchema.parse(req.body);
+    const result = await adminService.syncCategoriesStructure(input);
+
+    // Broadcast real-time categories:updated event via Socket.io
+    broadcastCategoriesUpdated(result.categories);
+
+    res.status(200).json({ data: result });
   } catch (error) {
     next(error);
   }

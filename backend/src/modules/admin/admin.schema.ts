@@ -31,7 +31,67 @@ export const promoteUserSchema = z.object({
   email: z.string().email('Valid email address required'),
 });
 
+export const syncSubcategoryItemSchema = z.object({
+  id: z.string().uuid().optional(),
+  name: z.string().trim().min(1, 'Subcategory name cannot be empty').max(100),
+  slug: z.string().trim().optional(),
+  isActive: z.boolean().optional().default(true),
+  isDeleted: z.boolean().optional().default(false),
+});
+
+export const syncCategoryItemSchema = z.object({
+  id: z.string().uuid().optional(),
+  name: z.string().trim().min(1, 'Category name cannot be empty').max(100),
+  slug: z.string().trim().optional(),
+  icon: z.string().trim().nullable().optional(),
+  isActive: z.boolean().optional().default(true),
+  isDeleted: z.boolean().optional().default(false),
+  subcategories: z.array(syncSubcategoryItemSchema).default([]),
+});
+
+export const syncCategoriesSchema = z.object({
+  categories: z.array(syncCategoryItemSchema).min(1, 'At least one category is required'),
+}).superRefine((data, ctx) => {
+  const seenCatNames = new Set<string>();
+  data.categories.forEach((cat, catIdx) => {
+    if (!cat.isDeleted) {
+      const lower = cat.name.toLowerCase();
+      if (seenCatNames.has(lower)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `Duplicate category name: "${cat.name}"`,
+          path: ['categories', catIdx, 'name'],
+        });
+      }
+      seenCatNames.add(lower);
+
+      const seenSubNames = new Set<string>();
+      cat.subcategories.forEach((sub, subIdx) => {
+        if (!sub.isDeleted) {
+          const subLower = sub.name.toLowerCase();
+          if (seenSubNames.has(subLower)) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: `Duplicate subcategory "${sub.name}" inside category "${cat.name}"`,
+              path: ['categories', catIdx, 'subcategories', subIdx, 'name'],
+            });
+          }
+          seenSubNames.add(subLower);
+        }
+      });
+    }
+  });
+});
+
+export const checkCategoryReferencesSchema = z.object({
+  categoryIds: z.array(z.string().uuid()).default([]),
+  subcategoryIds: z.array(z.string().uuid()).default([]),
+});
+
 export type OverrideSubscriptionInput = z.infer<typeof overrideSubscriptionSchema>;
 export type CreateAdInput = z.infer<typeof createAdSchema>;
 export type UpdateAdInput = z.infer<typeof updateAdSchema>;
 export type PromoteUserInput = z.infer<typeof promoteUserSchema>;
+export type SyncCategoriesInput = z.input<typeof syncCategoriesSchema>;
+export type SyncCategoriesOutput = z.output<typeof syncCategoriesSchema>;
+export type CheckCategoryReferencesInput = z.infer<typeof checkCategoryReferencesSchema>;
