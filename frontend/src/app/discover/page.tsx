@@ -162,7 +162,7 @@ export default function DiscoverPage() {
         {/* Discover Hero Banner */}
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary-600 via-primary-700 to-indigo-900 text-white p-6 sm:p-8 shadow-md">
           <div className="relative z-10 max-w-xl space-y-4">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold tracking-wide text-primary-100">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-panel/15 backdrop-blur-sm text-xs font-semibold tracking-wide text-primary-100">
               <Compass className="w-3.5 h-3.5" />
               <span>Explore B2B Ecosystem</span>
             </div>
@@ -178,19 +178,19 @@ export default function DiscoverPage() {
             {/* Quick Hero Search Input */}
             <form onSubmit={handleHeroSearch} className="pt-2 flex items-center gap-2">
               <div className="relative flex-1">
-                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-faint" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Try 'CNC machining', 'Cotton fabrics', 'Corrugated boxes'..."
-                  className="w-full bg-white text-slate-900 placeholder-slate-400 text-xs sm:text-sm rounded-xl pl-10 pr-4 py-2.5 outline-none shadow-sm focus:ring-2 focus:ring-primary-300 transition-all"
+                  className="w-full bg-panel text-ink placeholder-slate-400 text-xs sm:text-sm rounded-xl pl-10 pr-4 py-2.5 outline-none shadow-sm focus:ring-2 focus:ring-primary-300 transition-all"
                 />
               </div>
               <Button
                 type="submit"
                 variant="secondary"
-                className="bg-white text-primary-700 hover:bg-primary-50 px-4 shrink-0 font-bold text-xs"
+                className="bg-panel text-primary-700 hover:bg-primary-50 px-4 shrink-0 font-bold text-xs"
               >
                 Search
               </Button>
@@ -205,11 +205,11 @@ export default function DiscoverPage() {
         <section className="space-y-3">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+              <h2 className="text-base font-bold text-ink flex items-center gap-2">
                 <Boxes className="w-4 h-4 text-primary-600" />
                 Industry Sectors
               </h2>
-              <p className="text-xs text-slate-500">Explore companies and products by specialized sector</p>
+              <p className="text-xs text-ink-faint">Explore companies and products by specialized sector</p>
             </div>
             <Link
               href="/directory"
@@ -222,7 +222,7 @@ export default function DiscoverPage() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {categoriesLoading
               ? Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} className="card-base p-4 h-24 animate-pulse bg-slate-100" />
+                  <div key={i} className="card-base p-4 h-24 animate-pulse bg-panel-sunk" />
                 ))
               : categories.map((cat) => {
                   const Icon = getCategoryIcon(cat.slug, cat.icon);
@@ -236,10 +236,10 @@ export default function DiscoverPage() {
                         <Icon className="w-5 h-5" />
                       </div>
                       <div className="mt-3">
-                        <h3 className="text-xs font-bold text-slate-800 group-hover:text-primary-600 transition-colors truncate">
+                        <h3 className="text-xs font-bold text-ink group-hover:text-primary-600 transition-colors truncate">
                           {cat.name}
                         </h3>
-                        <p className="text-[11px] text-slate-400 group-hover:text-slate-500 transition-colors">
+                        <p className="text-[11px] text-ink-faint group-hover:text-ink-faint transition-colors">
                           Browse directory
                         </p>
                       </div>
@@ -253,11 +253,11 @@ export default function DiscoverPage() {
         <section className="space-y-3">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+              <h2 className="text-base font-bold text-ink flex items-center gap-2">
                 <TrendingUp className="w-4 h-4 text-primary-600" />
                 Trending & Verified Suppliers
               </h2>
-              <p className="text-xs text-slate-500">Top-rated businesses gaining traction on twintell</p>
+              <p className="text-xs text-ink-faint">Top-rated businesses gaining traction on twintell</p>
             </div>
             <Link
               href="/directory"
@@ -270,14 +270,14 @@ export default function DiscoverPage() {
           <div className="grid grid-cols-1 gap-3">
             {companiesLoading ? (
               Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="card-base p-5 h-32 animate-pulse bg-slate-100" />
+                <div key={i} className="card-base p-5 h-32 animate-pulse bg-panel-sunk" />
               ))
             ) : trendingCompanies.length > 0 ? (
               trendingCompanies.slice(0, 3).map((comp) => (
                 <CompanyCard key={comp.id} company={comp} />
               ))
             ) : (
-              <div className="card-base p-6 text-center text-xs text-slate-500">
+              <div className="card-base p-6 text-center text-xs text-ink-faint">
                 No trending companies found right now.
               </div>
             )}
@@ -288,11 +288,11 @@ export default function DiscoverPage() {
         <section className="space-y-3">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+              <h2 className="text-base font-bold text-ink flex items-center gap-2">
                 <Package className="w-4 h-4 text-primary-600" />
                 Featured Products & Materials
               </h2>
-              <p className="text-xs text-slate-500">Recently listed catalog items ready for quotation</p>
+              <p className="text-xs text-ink-faint">Recently listed catalog items ready for quotation</p>
             </div>
             <Link
               href="/search?type=products"
@@ -305,7 +305,7 @@ export default function DiscoverPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {productsLoading ? (
               Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="card-base p-4 h-64 animate-pulse bg-slate-100" />
+                <div key={i} className="card-base p-4 h-64 animate-pulse bg-panel-sunk" />
               ))
             ) : products.length > 0 ? (
               products.map((product) => (
@@ -323,7 +323,7 @@ export default function DiscoverPage() {
                 />
               ))
             ) : (
-              <div className="col-span-full card-base p-8 text-center text-xs text-slate-500">
+              <div className="col-span-full card-base p-8 text-center text-xs text-ink-faint">
                 No products listed yet. Check back soon!
               </div>
             )}
@@ -334,11 +334,11 @@ export default function DiscoverPage() {
         <section className="space-y-3">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+              <h2 className="text-base font-bold text-ink flex items-center gap-2">
                 <Flame className="w-4 h-4 text-primary-600" />
                 Industry Updates & Discussions
               </h2>
-              <p className="text-xs text-slate-500">Popular posts shared by manufacturing & trade leaders</p>
+              <p className="text-xs text-ink-faint">Popular posts shared by manufacturing & trade leaders</p>
             </div>
             <Link
               href="/"
@@ -351,14 +351,14 @@ export default function DiscoverPage() {
           <div className="space-y-4">
             {postsLoading ? (
               Array.from({ length: 2 }).map((_, i) => (
-                <div key={i} className="card-base p-5 h-44 animate-pulse bg-slate-100" />
+                <div key={i} className="card-base p-5 h-44 animate-pulse bg-panel-sunk" />
               ))
             ) : posts.length > 0 ? (
               posts.map((post) => (
                 <PostCard key={post.id} post={post} />
               ))
             ) : (
-              <div className="card-base p-6 text-center text-xs text-slate-500">
+              <div className="card-base p-6 text-center text-xs text-ink-faint">
                 No posts available at this moment.
               </div>
             )}

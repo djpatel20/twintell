@@ -298,10 +298,19 @@ export default function CompanyProfilePage() {
                     </span>
                   </div>
 
-                  {company.category && (
-                    <Badge variant="primary" size="sm" className="font-semibold self-start sm:self-auto">
-                      {company.category.name}
-                    </Badge>
+                  {(company.category || company.subcategory || company.customSubcategory) && (
+                    <div className="flex items-center gap-1.5 flex-wrap self-start sm:self-auto">
+                      {company.category && (
+                        <Badge variant="primary" size="sm" className="font-semibold">
+                          {company.category.name}
+                        </Badge>
+                      )}
+                      {(company.subcategory?.name || company.customSubcategory) && (
+                        <Badge variant="neutral" size="sm" className="font-medium">
+                          {company.subcategory?.name || company.customSubcategory}
+                        </Badge>
+                      )}
+                    </div>
                   )}
                 </div>
               </div>

@@ -28,6 +28,12 @@ export interface DirectoryCompany {
     slug: string;
     icon: string | null;
   } | null;
+  subcategory?: {
+    id: string;
+    name: string;
+    slug: string;
+  } | null;
+  customSubcategory?: string | null;
   _count?: {
     products: number;
     posts: number;
@@ -90,7 +96,7 @@ export function CompanyCard({ company }: CompanyCardProps) {
   };
 
   return (
-    <div className="card-base p-5 hover:border-slate-300 transition-all duration-200 flex flex-col justify-between space-y-4">
+    <div className="card-base p-5 hover:border-line transition-all duration-200 flex flex-col justify-between space-y-4">
       <div className="space-y-3">
         {/* Header: Logo, Name, Location */}
         <div className="flex items-start justify-between gap-3">
@@ -107,17 +113,17 @@ export function CompanyCard({ company }: CompanyCardProps) {
               <div className="flex items-center gap-1.5 flex-wrap">
                 <Link
                   href={`/companies/${company.slug}`}
-                  className="text-base font-bold text-slate-900 hover:text-primary-600 transition-colors truncate"
+                  className="text-base font-bold text-ink hover:text-primary-600 transition-colors truncate"
                 >
                   {company.name}
                 </Link>
                 {company.verified && <VerifiedBadge showLabel={false} />}
               </div>
-              <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-0.5 truncate">
-                <span className="font-semibold text-slate-700">{company.businessType}</span>
+              <div className="flex items-center gap-1.5 text-xs text-ink-faint mt-0.5 truncate">
+                <span className="font-semibold text-ink-muted">{company.businessType}</span>
                 <span>•</span>
                 <span className="flex items-center gap-0.5">
-                  <MapPin className="w-3 h-3 text-slate-400" />
+                  <MapPin className="w-3 h-3 text-ink-faint" />
                   {company.city}, {company.state}
                 </span>
               </div>
@@ -147,18 +153,25 @@ export function CompanyCard({ company }: CompanyCardProps) {
           )}
         </div>
 
-        {/* Category Pill */}
-        {company.category && (
-          <div className="pt-0.5">
-            <Badge variant="primary" size="sm" className="font-medium text-[11px]">
-              {company.category.name}
-            </Badge>
+        {/* Category & Subcategory Pills */}
+        {(company.category || company.subcategory || company.customSubcategory) && (
+          <div className="pt-0.5 flex items-center gap-1.5 flex-wrap">
+            {company.category && (
+              <Badge variant="primary" size="sm" className="font-medium text-[11px]">
+                {company.category.name}
+              </Badge>
+            )}
+            {(company.subcategory?.name || company.customSubcategory) && (
+              <Badge variant="neutral" size="sm" className="font-medium text-[11px]">
+                {company.subcategory?.name || company.customSubcategory}
+              </Badge>
+            )}
           </div>
         )}
 
         {/* Short Description */}
         {company.description && (
-          <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+          <p className="text-xs text-ink-muted line-clamp-2 leading-relaxed">
             {company.description}
           </p>
         )}
@@ -169,13 +182,13 @@ export function CompanyCard({ company }: CompanyCardProps) {
             {company.tags.slice(0, 3).map((tag, idx) => (
               <span
                 key={idx}
-                className="px-2 py-0.5 bg-slate-100 text-slate-600 text-[10px] font-medium rounded-full"
+                className="px-2 py-0.5 bg-panel-sunk text-ink-muted text-[10px] font-medium rounded-full"
               >
                 #{tag}
               </span>
             ))}
             {company.tags.length > 3 && (
-              <span className="text-[10px] text-slate-400 font-medium">
+              <span className="text-[10px] text-ink-faint font-medium">
                 +{company.tags.length - 3} more
               </span>
             )}
@@ -184,16 +197,16 @@ export function CompanyCard({ company }: CompanyCardProps) {
       </div>
 
       {/* Footer Metrics & Profile Link */}
-      <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+      <div className="pt-3 border-t border-line flex items-center justify-between text-xs text-ink-faint">
         <div className="flex items-center gap-4">
           <span className="flex items-center gap-1" title="Followers">
-            <Users className="w-3.5 h-3.5 text-slate-400" />
-            <strong className="text-slate-700 font-semibold">{followerCount}</strong>
+            <Users className="w-3.5 h-3.5 text-ink-faint" />
+            <strong className="text-ink-muted font-semibold">{followerCount}</strong>
           </span>
           {company._count && (
             <span className="flex items-center gap-1" title="Catalog Products">
-              <Package className="w-3.5 h-3.5 text-slate-400" />
-              <strong className="text-slate-700 font-semibold">{company._count.products}</strong>
+              <Package className="w-3.5 h-3.5 text-ink-faint" />
+              <strong className="text-ink-muted font-semibold">{company._count.products}</strong>
               <span className="hidden sm:inline">products</span>
             </span>
           )}

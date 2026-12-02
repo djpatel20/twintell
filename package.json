@@ -8,5 +8,5 @@
     "dev": "node dev.mjs",
     "build:backend": "cd backend && npm install --include=dev && npx prisma generate && npm run build",
     "build:frontend": "npm run build --prefix frontend"
-  }
+  } 
 }

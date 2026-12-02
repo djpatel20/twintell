@@ -187,18 +187,18 @@ export function AddEditProductModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in">
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="bg-panel rounded-2xl border border-line shadow-2xl max-w-2xl w-full overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <div className="p-4 sm:p-5 border-b border-line flex items-center justify-between bg-panel-sunk/70">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-700 flex items-center justify-center">
               <Package className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900">
+              <h3 className="text-sm font-bold text-ink">
                 {isEditing ? 'Edit Catalog Product' : 'Add New Product'}
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-ink-faint">
                 Showcase your manufacturing and wholesale supplies to buyers
               </p>
             </div>
@@ -206,7 +206,7 @@ export function AddEditProductModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors"
+            className="p-1.5 text-ink-faint hover:text-ink-muted rounded-lg hover:bg-panel-sunk transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -223,7 +223,7 @@ export function AddEditProductModal({
 
           {/* Product Title */}
           <div>
-            <label className="block text-xs font-bold text-slate-800 mb-1">
+            <label className="block text-xs font-bold text-ink mb-1">
               Product Title <span className="text-rose-500">*</span>
             </label>
             <Input
@@ -237,13 +237,13 @@ export function AddEditProductModal({
           {/* Category & Cascading Subcategory Dropdowns */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-slate-800 mb-1">
+              <label className="block text-xs font-bold text-ink mb-1">
                 Category
               </label>
               <select
                 value={categoryId}
                 onChange={(e) => handleCategoryChange(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+                className="w-full bg-panel-sunk border border-line rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
               >
                 <option value="">Select a category...</option>
                 {categories.map((c) => (
@@ -255,17 +255,17 @@ export function AddEditProductModal({
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-800 mb-1">
+              <label className="block text-xs font-bold text-ink mb-1">
                 Subcategory
                 {categoryId && availableSubcategories.length === 0 && (
-                  <span className="text-[10px] text-slate-400 font-normal ml-1.5">(No subcategories)</span>
+                  <span className="text-[10px] text-ink-faint font-normal ml-1.5">(No subcategories)</span>
                 )}
               </label>
               <select
                 value={subcategoryId}
                 onChange={(e) => setSubcategoryId(e.target.value)}
                 disabled={!categoryId || availableSubcategories.length === 0}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full bg-panel-sunk border border-line rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <option value="">
                   {!categoryId
@@ -286,7 +286,7 @@ export function AddEditProductModal({
           {/* Pricing & MOQ */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-bold text-slate-800 mb-1">
+              <label className="block text-xs font-bold text-ink mb-1">
                 Unit Price (₹)
               </label>
               <Input
@@ -298,7 +298,7 @@ export function AddEditProductModal({
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-800 mb-1">
+              <label className="block text-xs font-bold text-ink mb-1">
                 Price Unit
               </label>
               <Input
@@ -308,7 +308,7 @@ export function AddEditProductModal({
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-800 mb-1">
+              <label className="block text-xs font-bold text-ink mb-1">
                 MOQ (Units)
               </label>
               <Input
@@ -322,7 +322,7 @@ export function AddEditProductModal({
 
           {/* Description */}
           <div>
-            <label className="block text-xs font-bold text-slate-800 mb-1">
+            <label className="block text-xs font-bold text-ink mb-1">
               Product Description & Specifications
             </label>
             <textarea
@@ -330,14 +330,14 @@ export function AddEditProductModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Provide technical specifications, dimensions, materials, and wholesale capabilities..."
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 resize-none"
+              className="w-full bg-panel-sunk border border-line rounded-xl p-3 text-xs sm:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 resize-none"
             />
           </div>
 
           {/* Specs Details */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-bold text-slate-800 mb-1">Material</label>
+              <label className="block text-xs font-bold text-ink mb-1">Material</label>
               <Input
                 value={material}
                 onChange={(e) => setMaterial(e.target.value)}
@@ -345,7 +345,7 @@ export function AddEditProductModal({
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-800 mb-1">Sizes / Specs</label>
+              <label className="block text-xs font-bold text-ink mb-1">Sizes / Specs</label>
               <Input
                 value={sizes}
                 onChange={(e) => setSizes(e.target.value)}
@@ -353,7 +353,7 @@ export function AddEditProductModal({
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-800 mb-1">Usage / Industry</label>
+              <label className="block text-xs font-bold text-ink mb-1">Usage / Industry</label>
               <Input
                 value={usage}
                 onChange={(e) => setUsage(e.target.value)}
@@ -364,7 +364,7 @@ export function AddEditProductModal({
 
           {/* Search Tags */}
           <div>
-            <label className="block text-xs font-bold text-slate-800 mb-1">
+            <label className="block text-xs font-bold text-ink mb-1">
               Search Tags (comma-separated)
             </label>
             <Input
@@ -377,11 +377,11 @@ export function AddEditProductModal({
           {/* Photos Upload */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+              <label className="text-xs font-bold text-ink flex items-center gap-1.5">
                 <ImageIcon className="w-3.5 h-3.5 text-primary-500" />
                 <span>Product Photos ({images.length} / 6)</span>
               </label>
-              <span className="text-[11px] text-slate-400">Max 5MB each • JPEG, PNG, WEBP</span>
+              <span className="text-[11px] text-ink-faint">Max 5MB each • JPEG, PNG, WEBP</span>
             </div>
 
             {images.length > 0 && (
@@ -389,7 +389,7 @@ export function AddEditProductModal({
                 {images.map((img, idx) => (
                   <div
                     key={idx}
-                    className="relative aspect-square rounded-lg overflow-hidden border border-slate-200 bg-slate-100 group shadow-xs"
+                    className="relative aspect-square rounded-lg overflow-hidden border border-line bg-panel-sunk group shadow-xs"
                   >
                     <img src={img} alt="Product" className="w-full h-full object-cover" />
                     <button
@@ -436,7 +436,7 @@ export function AddEditProductModal({
           </div>
 
           {/* Footer Actions */}
-          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-100">
+          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-line">
             <Button variant="ghost" size="sm" type="button" onClick={onClose}>
               Cancel
             </Button>

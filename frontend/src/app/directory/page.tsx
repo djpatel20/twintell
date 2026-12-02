@@ -128,7 +128,7 @@ function DirectoryContent() {
         {/* Header Hero Banner */}
         <div className="bg-gradient-to-r from-primary-600 to-primary-800 rounded-card p-6 sm:p-8 text-white shadow-soft">
           <div className="max-w-2xl space-y-2">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-white text-xs font-semibold backdrop-blur-sm">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-panel/10 text-white text-xs font-semibold backdrop-blur-sm">
               <Sparkles className="w-3.5 h-3.5 text-primary-200" />
               <span>Verified Indian B2B Network</span>
             </div>
@@ -143,19 +143,19 @@ function DirectoryContent() {
           {/* Search Bar for City */}
           <form onSubmit={handleCitySearch} className="mt-6 flex items-center gap-2 max-w-md">
             <div className="relative flex-1">
-              <MapPin className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <MapPin className="w-4 h-4 text-ink-faint absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={cityInput}
                 onChange={(e) => setCityInput(e.target.value)}
                 placeholder="Filter by city (e.g. Ahmedabad, Surat, Pune)..."
-                className="w-full bg-white text-slate-900 placeholder:text-slate-400 rounded-xl pl-9 pr-8 py-2.5 text-xs sm:text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-white/40"
+                className="w-full bg-panel text-ink placeholder:text-ink-faint rounded-xl pl-9 pr-8 py-2.5 text-xs sm:text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-white/40"
               />
               {cityInput && (
                 <button
                   type="button"
                   onClick={handleClearCity}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-faint hover:text-ink-muted"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -164,7 +164,7 @@ function DirectoryContent() {
             <Button
               type="submit"
               size="md"
-              className="bg-white text-primary-700 hover:bg-slate-100 border-none font-bold shrink-0"
+              className="bg-panel text-primary-700 hover:bg-panel-sunk border-none font-bold shrink-0"
               leftIcon={<Search className="w-4 h-4" />}
             >
               Search
@@ -174,7 +174,7 @@ function DirectoryContent() {
 
         {/* Category Filters Carousel */}
         <div className="space-y-2">
-          <div className="flex items-center justify-between text-xs text-slate-500 font-semibold px-1">
+          <div className="flex items-center justify-between text-xs text-ink-faint font-semibold px-1">
             <span>Filter by Industry</span>
             {activeCity && (
               <span className="text-primary-600 font-bold flex items-center gap-1">
@@ -232,14 +232,14 @@ function DirectoryContent() {
             {[1, 2, 3, 4].map((i) => (
               <div key={i} className="card-base p-5 space-y-4 animate-pulse">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-xl bg-slate-200" />
+                  <div className="w-12 h-12 rounded-xl bg-line" />
                   <div className="space-y-2 flex-1">
-                    <div className="h-4 bg-slate-200 rounded w-1/2" />
-                    <div className="h-3 bg-slate-100 rounded w-1/3" />
+                    <div className="h-4 bg-line rounded w-1/2" />
+                    <div className="h-3 bg-panel-sunk rounded w-1/3" />
                   </div>
                 </div>
-                <div className="h-10 bg-slate-100 rounded" />
-                <div className="h-4 bg-slate-100 rounded w-1/4" />
+                <div className="h-10 bg-panel-sunk rounded" />
+                <div className="h-4 bg-panel-sunk rounded w-1/4" />
               </div>
             ))}
           </div>
@@ -276,7 +276,7 @@ function DirectoryContent() {
             {hasNextPage && (
               <div ref={bottomSentinelRef} className="py-6 flex flex-col items-center justify-center gap-2">
                 {isFetchingNextPage && (
-                  <div className="flex items-center gap-2 text-sm text-slate-500 font-medium bg-white px-4 py-2 rounded-full border border-slate-200 shadow-xs">
+                  <div className="flex items-center gap-2 text-sm text-ink-faint font-medium bg-panel px-4 py-2 rounded-full border border-line shadow-xs">
                     <Loader2 className="w-4 h-4 text-primary-600 animate-spin" />
                     <span>Loading more companies...</span>
                   </div>
@@ -285,7 +285,7 @@ function DirectoryContent() {
             )}
 
             {!hasNextPage && allCompanies.length > 0 && (
-              <div className="py-8 text-center text-xs text-slate-400 font-medium">
+              <div className="py-8 text-center text-xs text-ink-faint font-medium">
                 You've reached the end of the directory
               </div>
             )}
@@ -303,7 +303,7 @@ export default function DirectoryPage() {
         <AppShell contentMaxWidth="wide">
           <div className="card-base p-12 flex flex-col items-center justify-center space-y-3">
             <Loader2 className="w-8 h-8 text-primary-500 animate-spin" />
-            <p className="text-xs text-slate-500">Loading directory...</p>
+            <p className="text-xs text-ink-faint">Loading directory...</p>
           </div>
         </AppShell>
       }

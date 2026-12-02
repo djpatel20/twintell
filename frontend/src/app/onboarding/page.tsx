@@ -172,14 +172,14 @@ export default function OnboardingPage() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+      <div className="min-h-screen bg-panel-sunk flex items-center justify-center">
         <div className="w-8 h-8 border-2 border-primary-500 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-panel-sunk flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-2xl mx-auto w-full space-y-6">
         {/* Brand header */}
         <div className="text-center space-y-2">
@@ -188,15 +188,15 @@ export default function OnboardingPage() {
             <Sparkles className="w-3.5 h-3.5 text-primary-500" />
             <span>Welcome, {user?.name || 'Partner'}! Choose Your Role</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">
+          <h1 className="text-2xl sm:text-3xl font-bold text-ink">
             {step === 1 ? 'How will you use twintell?' : 'Setup your Company Profile'}
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
+          <p className="text-xs sm:text-sm text-ink-faint max-w-md mx-auto">
             {step === 1
               ? 'Select how you want to participate in the B2B network. Note: Role selection is permanent.'
               : 'Provide basic company details to showcase your business to buyers across India.'}
           </p>
-          <div className="flex items-center justify-center gap-2 pt-1 text-xs text-slate-500">
+          <div className="flex items-center justify-center gap-2 pt-1 text-xs text-ink-faint">
             {user?.email && (
               <>
                 <span>Signed in as <strong>{user.email}</strong></span>
@@ -230,10 +230,10 @@ export default function OnboardingPage() {
               {/* Option 1: Standard User */}
               <div
                 onClick={() => setSelectedRole('USER')}
-                className={`cursor-pointer rounded-2xl p-6 border-2 transition-all duration-200 bg-white shadow-soft relative flex flex-col justify-between ${
+                className={`cursor-pointer rounded-2xl p-6 border-2 transition-all duration-200 bg-panel shadow-soft relative flex flex-col justify-between ${
                   selectedRole === 'USER'
                     ? 'border-primary-500 ring-2 ring-primary-500/20'
-                    : 'border-slate-200 hover:border-slate-300'
+                    : 'border-line hover:border-line'
                 }`}
               >
                 {selectedRole === 'USER' && (
@@ -245,12 +245,12 @@ export default function OnboardingPage() {
                   <div className="w-12 h-12 rounded-xl bg-blue-50 text-primary-600 flex items-center justify-center mb-4">
                     <UserIcon className="w-6 h-6" />
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900">Standard User / Buyer</h3>
-                  <p className="text-xs text-slate-500 mt-1">
+                  <h3 className="text-lg font-bold text-ink">Standard User / Buyer</h3>
+                  <p className="text-xs text-ink-faint mt-1">
                     For individual professionals, buyers, procurement managers, and scouts.
                   </p>
 
-                  <ul className="mt-4 space-y-2 text-xs text-slate-600">
+                  <ul className="mt-4 space-y-2 text-xs text-ink-muted">
                     <li className="flex items-center gap-2">
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                       <span>Browse feed, directory, & products</span>
@@ -263,7 +263,7 @@ export default function OnboardingPage() {
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                       <span>Like, comment & share posts</span>
                     </li>
-                    <li className="flex items-center gap-2 text-slate-400">
+                    <li className="flex items-center gap-2 text-ink-faint">
                       <span>• No company posting capabilities</span>
                     </li>
                   </ul>
@@ -273,10 +273,10 @@ export default function OnboardingPage() {
               {/* Option 2: Company / Supplier */}
               <div
                 onClick={() => setSelectedRole('COMPANY')}
-                className={`cursor-pointer rounded-2xl p-6 border-2 transition-all duration-200 bg-white shadow-soft relative flex flex-col justify-between ${
+                className={`cursor-pointer rounded-2xl p-6 border-2 transition-all duration-200 bg-panel shadow-soft relative flex flex-col justify-between ${
                   selectedRole === 'COMPANY'
                     ? 'border-primary-500 ring-2 ring-primary-500/20'
-                    : 'border-slate-200 hover:border-slate-300'
+                    : 'border-line hover:border-line'
                 }`}
               >
                 {selectedRole === 'COMPANY' && (
@@ -288,12 +288,12 @@ export default function OnboardingPage() {
                   <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
                     <Building2 className="w-6 h-6" />
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900">Company / Supplier</h3>
-                  <p className="text-xs text-slate-500 mt-1">
+                  <h3 className="text-lg font-bold text-ink">Company / Supplier</h3>
+                  <p className="text-xs text-ink-faint mt-1">
                     For manufacturers, wholesalers, suppliers, and registered businesses.
                   </p>
 
-                  <ul className="mt-4 space-y-2 text-xs text-slate-600">
+                  <ul className="mt-4 space-y-2 text-xs text-ink-muted">
                     <li className="flex items-center gap-2">
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                       <span>Everything in Standard User</span>
@@ -342,7 +342,7 @@ export default function OnboardingPage() {
 
         {/* STEP 2: COMPANY PROFILE DETAILS FORM */}
         {step === 2 && (
-          <div className="bg-white p-6 sm:p-8 rounded-card border border-slate-200 shadow-soft">
+          <div className="bg-panel p-6 sm:p-8 rounded-card border border-line shadow-soft">
             <form onSubmit={handleCompanyOnboard} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Input
@@ -354,11 +354,11 @@ export default function OnboardingPage() {
                 />
 
                 <div className="w-full flex flex-col gap-1.5">
-                  <label className="text-xs font-semibold text-slate-700">Business Type *</label>
+                  <label className="text-xs font-semibold text-ink-muted">Business Type *</label>
                   <select
                     value={businessType}
                     onChange={(e) => setBusinessType(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+                    className="w-full rounded-xl border border-line bg-panel px-3.5 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                     required
                   >
                     <option value="Manufacturer">Manufacturer</option>
@@ -372,7 +372,7 @@ export default function OnboardingPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="w-full flex flex-col gap-1.5 sm:col-span-1">
-                  <label className="text-xs font-semibold text-slate-700">Primary Industry Category</label>
+                  <label className="text-xs font-semibold text-ink-muted">Primary Industry Category</label>
                   <select
                     value={categoryId}
                     onChange={(e) => {
@@ -380,7 +380,7 @@ export default function OnboardingPage() {
                       setSubcategoryId('');
                       setCustomSubcategoryName('');
                     }}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+                    className="w-full rounded-xl border border-line bg-panel px-3.5 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                   >
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -391,8 +391,8 @@ export default function OnboardingPage() {
                 </div>
 
                 <div className="w-full flex flex-col gap-1.5 sm:col-span-2">
-                  <label className="text-xs font-semibold text-slate-700">
-                    Subcategory <span className="text-slate-400 font-normal">(Optional)</span>
+                  <label className="text-xs font-semibold text-ink-muted">
+                    Subcategory <span className="text-ink-faint font-normal">(Optional)</span>
                   </label>
                   <div className="flex flex-col sm:flex-row gap-2">
                     <select
@@ -404,7 +404,7 @@ export default function OnboardingPage() {
                         }
                       }}
                       disabled={!categoryId}
-                      className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 disabled:opacity-50"
+                      className="w-full rounded-xl border border-line bg-panel px-3.5 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 disabled:opacity-50"
                     >
                       <option value="">Select suggested subcategory...</option>
                       {(categories.find((c) => c.id === categoryId)?.subcategories || []).map((sub) => (
@@ -421,7 +421,7 @@ export default function OnboardingPage() {
                         onChange={(e) => setCustomSubcategoryName(e.target.value)}
                         placeholder="Type your subcategory..."
                         maxLength={100}
-                        className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+                        className="w-full rounded-xl border border-line bg-panel px-3.5 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                       />
                     )}
                   </div>
@@ -445,20 +445,20 @@ export default function OnboardingPage() {
               </div>
 
               <div className="w-full flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-slate-700">Brief Company Description</label>
+                <label className="text-xs font-semibold text-ink-muted">Brief Company Description</label>
                 <textarea
                   rows={3}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Describe your manufacturing capabilities, specializations, and products..."
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+                  className="w-full rounded-xl border border-line bg-panel px-3.5 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                 />
               </div>
 
               {/* GSTIN Field for Automatic Verification */}
-              <div className="space-y-1.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="space-y-1.5 p-3 rounded-xl bg-panel-sunk border border-line">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                  <label className="text-xs font-bold text-ink flex items-center gap-1.5">
                     <ShieldCheck className="w-4 h-4 text-emerald-600" />
                     <span>GSTIN (GST Identification Number)</span>
                   </label>
@@ -468,7 +468,7 @@ export default function OnboardingPage() {
                       Eligible for Verified Badge
                     </span>
                   ) : (
-                    <span className="text-[11px] text-slate-400">Optional</span>
+                    <span className="text-[11px] text-ink-faint">Optional</span>
                   )}
                 </div>
                 <Input
@@ -490,7 +490,7 @@ export default function OnboardingPage() {
 
               {/* Profile Image / Logo Upload */}
               <div className="w-full flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-slate-700">
+                <label className="text-xs font-semibold text-ink-muted">
                   Company Profile Image / Logo (Optional)
                 </label>
                 <input
@@ -502,15 +502,15 @@ export default function OnboardingPage() {
                 />
 
                 {logoUrl ? (
-                  <div className="flex items-center gap-4 p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                  <div className="flex items-center gap-4 p-3 bg-panel-sunk border border-line rounded-xl">
                     <img
                       src={logoUrl}
                       alt="Company Logo Preview"
-                      className="w-16 h-16 rounded-xl object-cover border border-slate-200 shrink-0 bg-white"
+                      className="w-16 h-16 rounded-xl object-cover border border-line shrink-0 bg-panel"
                     />
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-semibold text-slate-800">Logo Uploaded Successfully</p>
-                      <p className="text-[11px] text-slate-500 truncate">{logoUrl}</p>
+                      <p className="text-xs font-semibold text-ink">Logo Uploaded Successfully</p>
+                      <p className="text-[11px] text-ink-faint truncate">{logoUrl}</p>
                       <div className="flex items-center gap-2 mt-2">
                         <button
                           type="button"
@@ -534,7 +534,7 @@ export default function OnboardingPage() {
                 ) : (
                   <div
                     onClick={() => !isUploadingLogo && fileInputRef.current?.click()}
-                    className={`border-2 border-dashed border-slate-200 hover:border-primary-400 rounded-xl p-5 flex flex-col items-center justify-center gap-2 cursor-pointer transition-colors bg-slate-50/50 hover:bg-primary-50/20 ${
+                    className={`border-2 border-dashed border-line hover:border-primary-400 rounded-xl p-5 flex flex-col items-center justify-center gap-2 cursor-pointer transition-colors bg-panel-sunk/50 hover:bg-primary-50/20 ${
                       isUploadingLogo ? 'opacity-60 cursor-not-allowed' : ''
                     }`}
                   >
@@ -549,10 +549,10 @@ export default function OnboardingPage() {
                           <UploadCloud className="w-5 h-5" />
                         </div>
                         <div className="text-center">
-                          <p className="text-xs font-semibold text-slate-800">
+                          <p className="text-xs font-semibold text-ink">
                             Click to upload Company Logo / Profile Image
                           </p>
-                          <p className="text-[11px] text-slate-400">PNG, JPG or WEBP (Max 5MB)</p>
+                          <p className="text-[11px] text-ink-faint">PNG, JPG or WEBP (Max 5MB)</p>
                         </div>
                       </>
                     )}
@@ -560,7 +560,7 @@ export default function OnboardingPage() {
                 )}
               </div>
 
-              <div className="flex items-center justify-between pt-4 border-t border-slate-100">
+              <div className="flex items-center justify-between pt-4 border-t border-line">
                 <Button
                   type="button"
                   variant="outline"

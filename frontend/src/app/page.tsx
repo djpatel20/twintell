@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, Suspense } from 'react';
 import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useAuth } from '../context/AuthContext';
 import { AppShell } from '../components/layout/AppShell';
@@ -28,8 +29,11 @@ const FEED_TABS = [
   { id: 'following', label: 'Following' },
 ];
 
-export default function HomePage() {
+function HomePageContent() {
   const { user, isLoading: authLoading } = useAuth();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const urlCategory = searchParams.get('category');
 
   // Fetch dynamic categories from database
   const { data: categoriesData } = useQuery({
@@ -43,9 +47,19 @@ export default function HomePage() {
     ...(categoriesData?.data || []).map((c) => ({ id: c.slug, label: c.name })),
   ];
   const [activeTab, setActiveTab] = useState<'for-you' | 'following'>('for-you');
-  const [selectedTopic, setSelectedTopic] = useState('ALL');
+  const [selectedTopic, setSelectedTopic] = useState(urlCategory || 'ALL');
   const [showNewPill, setShowNewPill] = useState(false);
   const bottomSentinelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setSelectedTopic(urlCategory || 'ALL');
+  }, [urlCategory]);
+
+  const handleSelectTopic = (topicId: string) => {
+    setSelectedTopic(topicId);
+    const nextUrl = topicId === 'ALL' ? '/' : `/?category=${encodeURIComponent(topicId)}`;
+    router.replace(nextUrl, { scroll: false });
+  };
 
   // Fetch Infinite Feed from Backend API with Caching
   const {
@@ -171,7 +185,7 @@ export default function HomePage() {
                 topicId={cat.id}
                 label={cat.label}
                 isSelected={selectedTopic === cat.id}
-                onClick={() => setSelectedTopic(cat.id)}
+                onClick={() => handleSelectTopic(cat.id)}
               />
             ))}
           </div>
@@ -213,7 +227,7 @@ export default function HomePage() {
             actionLabel={selectedTopic !== 'ALL' ? 'Show all categories' : 'Explore directory'}
             onAction={() => {
               if (selectedTopic !== 'ALL') {
-                setSelectedTopic('ALL');
+                handleSelectTopic('ALL');
               } else {
                 window.location.href = '/directory';
               }
@@ -237,7 +251,7 @@ export default function HomePage() {
             {hasNextPage && (
               <div ref={bottomSentinelRef} className="py-6 flex flex-col items-center justify-center gap-2">
                 {isFetchingNextPage && (
-                  <div className="flex items-center gap-2 text-sm text-slate-500 font-medium bg-white px-4 py-2 rounded-full border border-slate-200 shadow-xs">
+                  <div className="flex items-center gap-2 text-sm text-ink-muted font-medium bg-panel px-4 py-2 rounded-full border border-line shadow-xs">
                     <Loader2 className="w-4 h-4 text-primary-600 animate-spin" />
                     <span>Loading more updates...</span>
                   </div>
@@ -246,7 +260,7 @@ export default function HomePage() {
             )}
 
             {!hasNextPage && allPosts.length > 0 && (
-              <div className="py-8 text-center text-xs text-slate-400 font-medium">
+              <div className="py-8 text-center text-xs text-ink-faint font-medium">
                 You've caught up with all updates
               </div>
             )}
@@ -254,5 +268,23 @@ export default function HomePage() {
         )}
       </div>
     </AppShell>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <Suspense
+      fallback={
+        <AppShell>
+          <div className="space-y-3 pt-4">
+            <PostCardSkeleton />
+            <PostCardSkeleton />
+            <PostCardSkeleton />
+          </div>
+        </AppShell>
+      }
+    >
+      <HomePageContent />
+    </Suspense>
   );
 }

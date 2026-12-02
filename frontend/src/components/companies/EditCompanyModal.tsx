@@ -161,16 +161,16 @@ export function EditCompanyModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-fade-in overflow-y-auto">
-      <div className="bg-white rounded-card shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden my-8">
+      <div className="bg-panel rounded-card shadow-xl border border-line w-full max-w-lg overflow-hidden my-8">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 sm:p-5 border-b border-slate-100 bg-slate-50/50">
+        <div className="flex items-center justify-between p-4 sm:p-5 border-b border-line bg-panel-sunk/50">
           <div className="flex items-center gap-2">
             <Building2 className="w-5 h-5 text-primary-500" />
-            <h3 className="text-base font-bold text-slate-900">Edit Company Profile</h3>
+            <h3 className="text-base font-bold text-ink">Edit Company Profile</h3>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors"
+            className="p-1.5 text-ink-faint hover:text-ink-muted rounded-lg hover:bg-panel-sunk transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -194,13 +194,13 @@ export function EditCompanyModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
+              <label className="block text-xs font-bold text-ink-muted mb-1">
                 Business Type
               </label>
               <select
                 value={businessType}
                 onChange={(e) => setBusinessType(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+                className="w-full bg-panel-sunk border border-line rounded-xl px-3 py-2 text-xs sm:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
               >
                 <option value="Manufacturer">Manufacturer</option>
                 <option value="Supplier">Supplier</option>
@@ -212,7 +212,7 @@ export function EditCompanyModal({
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
+              <label className="block text-xs font-bold text-ink-muted mb-1">
                 Industry Category
               </label>
               <select
@@ -222,7 +222,7 @@ export function EditCompanyModal({
                   setSubcategoryId('');
                   setCustomSubcategoryName('');
                 }}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+                className="w-full bg-panel-sunk border border-line rounded-xl px-3 py-2 text-xs sm:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
               >
                 <option value="">Select Category...</option>
                 {categories.map((cat) => (
@@ -235,8 +235,8 @@ export function EditCompanyModal({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              Subcategory <span className="text-slate-400 font-normal">(Optional)</span>
+            <label className="block text-xs font-bold text-ink-muted mb-1">
+              Subcategory <span className="text-ink-faint font-normal">(Optional)</span>
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <select
@@ -248,7 +248,7 @@ export function EditCompanyModal({
                   }
                 }}
                 disabled={!categoryId}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 disabled:opacity-50"
+                className="w-full bg-panel-sunk border border-line rounded-xl px-3 py-2 text-xs sm:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 disabled:opacity-50"
               >
                 <option value="">Select suggested subcategory...</option>
                 {(categories.find((c) => c.id === categoryId)?.subcategories || []).map((sub) => (
@@ -265,7 +265,7 @@ export function EditCompanyModal({
                   onChange={(e) => setCustomSubcategoryName(e.target.value)}
                   placeholder="Type your subcategory..."
                   maxLength={100}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+                  className="w-full bg-panel-sunk border border-line rounded-xl px-3 py-2 text-xs sm:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                 />
               )}
             </div>
@@ -296,9 +296,9 @@ export function EditCompanyModal({
             placeholder="e.g. 2012"
           />
 
-          <div className="space-y-1.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div className="space-y-1.5 p-3 rounded-xl bg-panel-sunk border border-line">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-slate-800">
+              <label className="text-xs font-bold text-ink">
                 GSTIN (GST Identification Number)
               </label>
               {gstin.trim().length >= 15 ? (
@@ -306,7 +306,7 @@ export function EditCompanyModal({
                   ✓ Verified Badge Active
                 </span>
               ) : (
-                <span className="text-[11px] text-slate-400">15 characters</span>
+                <span className="text-[11px] text-ink-faint">15 characters</span>
               )}
             </div>
             <Input
@@ -319,7 +319,7 @@ export function EditCompanyModal({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
+            <label className="block text-xs font-bold text-ink-muted mb-1">
               Company Description / Overview
             </label>
             <textarea
@@ -328,7 +328,7 @@ export function EditCompanyModal({
               rows={3}
               maxLength={1000}
               placeholder="Provide a concise description of your business capabilities, product lines, and export experience..."
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 resize-none"
+              className="w-full bg-panel-sunk border border-line rounded-xl px-3 py-2 text-xs sm:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 resize-none"
             />
           </div>
 
@@ -341,7 +341,7 @@ export function EditCompanyModal({
 
           {/* Company Logo File Upload */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-slate-700">
+            <label className="block text-xs font-semibold text-ink-muted">
               Company Logo Image
             </label>
             <input
@@ -352,15 +352,15 @@ export function EditCompanyModal({
               className="hidden"
             />
             {logoUrl ? (
-              <div className="flex items-center gap-3 p-3 bg-slate-50 border border-slate-200 rounded-xl">
+              <div className="flex items-center gap-3 p-3 bg-panel-sunk border border-line rounded-xl">
                 <img
                   src={logoUrl}
                   alt="Company Logo"
-                  className="w-12 h-12 rounded-lg object-cover bg-white border border-slate-200 shrink-0"
+                  className="w-12 h-12 rounded-lg object-cover bg-panel border border-line shrink-0"
                 />
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-semibold text-slate-800">Logo Uploaded</p>
-                  <p className="text-[10px] text-slate-500 truncate">{logoUrl}</p>
+                  <p className="text-xs font-semibold text-ink">Logo Uploaded</p>
+                  <p className="text-[10px] text-ink-faint truncate">{logoUrl}</p>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
                   <Button
@@ -376,7 +376,7 @@ export function EditCompanyModal({
                   <button
                     type="button"
                     onClick={() => setLogoUrl('')}
-                    className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors"
+                    className="p-1.5 text-ink-faint hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors"
                     title="Remove Logo"
                   >
                     <X className="w-4 h-4" />
@@ -388,7 +388,7 @@ export function EditCompanyModal({
                 type="button"
                 onClick={() => logoInputRef.current?.click()}
                 disabled={isUploadingLogo}
-                className="w-full py-3 px-4 border-2 border-dashed border-slate-200 hover:border-primary-500 rounded-xl text-center flex items-center justify-center gap-2 text-xs font-semibold text-slate-600 hover:text-primary-600 transition-colors bg-slate-50/50"
+                className="w-full py-3 px-4 border-2 border-dashed border-line hover:border-primary-500 rounded-xl text-center flex items-center justify-center gap-2 text-xs font-semibold text-ink-muted hover:text-primary-600 transition-colors bg-panel-sunk/50"
               >
                 {isUploadingLogo ? (
                   <>
@@ -407,7 +407,7 @@ export function EditCompanyModal({
 
           {/* Cover Banner File Upload */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-slate-700">
+            <label className="block text-xs font-semibold text-ink-muted">
               Company Cover Banner Image
             </label>
             <input
@@ -418,15 +418,15 @@ export function EditCompanyModal({
               className="hidden"
             />
             {coverUrl ? (
-              <div className="flex items-center gap-3 p-3 bg-slate-50 border border-slate-200 rounded-xl">
+              <div className="flex items-center gap-3 p-3 bg-panel-sunk border border-line rounded-xl">
                 <img
                   src={coverUrl}
                   alt="Company Cover"
-                  className="w-20 h-10 rounded-lg object-cover bg-white border border-slate-200 shrink-0"
+                  className="w-20 h-10 rounded-lg object-cover bg-panel border border-line shrink-0"
                 />
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-semibold text-slate-800">Banner Uploaded</p>
-                  <p className="text-[10px] text-slate-500 truncate">{coverUrl}</p>
+                  <p className="text-xs font-semibold text-ink">Banner Uploaded</p>
+                  <p className="text-[10px] text-ink-faint truncate">{coverUrl}</p>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
                   <Button
@@ -442,7 +442,7 @@ export function EditCompanyModal({
                   <button
                     type="button"
                     onClick={() => setCoverUrl('')}
-                    className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors"
+                    className="p-1.5 text-ink-faint hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors"
                     title="Remove Banner"
                   >
                     <X className="w-4 h-4" />
@@ -454,7 +454,7 @@ export function EditCompanyModal({
                 type="button"
                 onClick={() => coverInputRef.current?.click()}
                 disabled={isUploadingCover}
-                className="w-full py-3 px-4 border-2 border-dashed border-slate-200 hover:border-primary-500 rounded-xl text-center flex items-center justify-center gap-2 text-xs font-semibold text-slate-600 hover:text-primary-600 transition-colors bg-slate-50/50"
+                className="w-full py-3 px-4 border-2 border-dashed border-line hover:border-primary-500 rounded-xl text-center flex items-center justify-center gap-2 text-xs font-semibold text-ink-muted hover:text-primary-600 transition-colors bg-panel-sunk/50"
               >
                 {isUploadingCover ? (
                   <>
@@ -472,7 +472,7 @@ export function EditCompanyModal({
           </div>
 
           {/* Footer Actions */}
-          <div className="flex items-center justify-end gap-2 pt-4 border-t border-slate-100">
+          <div className="flex items-center justify-end gap-2 pt-4 border-t border-line">
             <Button type="button" variant="secondary" size="md" onClick={onClose} disabled={isSubmitting}>
               Cancel
             </Button>
