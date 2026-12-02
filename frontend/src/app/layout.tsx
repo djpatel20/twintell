@@ -39,8 +39,23 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${bricolageGrotesque.variable} ${ibmPlexSans.variable}`}>
-      <body className="bg-surface text-ink font-sans antialiased selection:bg-cobalt-soft selection:text-cobalt min-h-screen">
+    <html lang="en" suppressHydrationWarning className={`${bricolageGrotesque.variable} ${ibmPlexSans.variable}`}>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                try {
+                  var saved = localStorage.getItem('twintell-theme') || 'system';
+                  var isDark = saved === 'dark' || (saved === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                  if (isDark) document.documentElement.classList.add('dark');
+                } catch (e) {}
+              })();
+            `,
+          }}
+        />
+      </head>
+      <body className="bg-surface text-ink font-sans antialiased selection:bg-cobalt-soft selection:text-cobalt min-h-screen transition-colors duration-200">
         <Providers>{children}</Providers>
       </body>
     </html>

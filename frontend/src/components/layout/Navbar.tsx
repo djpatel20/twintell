@@ -3,12 +3,13 @@
 import React, { useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Search, Bell, MessageSquare, PlusCircle } from 'lucide-react';
+import { Search, Bell, MessageSquare, PlusCircle, Sun, Moon } from 'lucide-react';
 import { Avatar } from '../ui/Avatar';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { User } from '../../types';
 import { useNotifications } from '../../context/NotificationContext';
+import { useTheme } from '../../context/ThemeContext';
 
 interface NavbarProps {
   user?: User | null;
@@ -18,6 +19,7 @@ interface NavbarProps {
 export function Navbar({ user, isLoading }: NavbarProps) {
   const router = useRouter();
   const { unreadCount, unreadMessagesCount } = useNotifications();
+  const { resolvedTheme, toggleTheme } = useTheme();
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Global Ctrl+K / Cmd+K shortcut listener per DESIGN.md §7
@@ -62,7 +64,7 @@ export function Navbar({ user, isLoading }: NavbarProps) {
         {/* Global Search Bar (Wide, centered on desktop) */}
         <div className="flex-1 min-w-0 max-w-lg mx-auto">
           <form onSubmit={handleSearchSubmit} className="relative flex items-center w-full">
-            <div className="absolute left-2.5 sm:left-3 text-slate-400 pointer-events-none flex items-center justify-center">
+            <div className="absolute left-2.5 sm:left-3 text-ink-faint pointer-events-none flex items-center justify-center">
               <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
             <input
@@ -70,11 +72,11 @@ export function Navbar({ user, isLoading }: NavbarProps) {
               type="text"
               name="search"
               placeholder="Search companies, products, posts..."
-              className="w-full h-8 sm:h-9 rounded-lg bg-slate-100 hover:bg-slate-100/90 border border-slate-200/80 pl-8 sm:pl-9 pr-2.5 sm:pr-14 text-xs sm:text-sm text-slate-900 font-medium placeholder:text-slate-400 placeholder:truncate transition-all duration-120 outline-none focus:border-cobalt focus:ring-2 focus:ring-cobalt/15 focus:bg-white"
+              className="w-full h-8 sm:h-9 rounded-lg bg-panel-sunk hover:bg-panel-sunk/80 border border-line pl-8 sm:pl-9 pr-2.5 sm:pr-14 text-xs sm:text-sm text-ink font-medium placeholder:text-ink-faint placeholder:truncate transition-all duration-120 outline-none focus:border-cobalt focus:ring-2 focus:ring-cobalt/15 focus:bg-panel"
               aria-label="Search companies, products, posts"
             />
             <div className="absolute right-2.5 pointer-events-none hidden sm:flex items-center">
-              <kbd className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium text-slate-400 bg-white border border-slate-200 shadow-xs">
+              <kbd className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium text-ink-faint bg-panel border border-line shadow-xs">
                 {shortcutHint}
               </kbd>
             </div>
@@ -91,6 +93,18 @@ export function Navbar({ user, isLoading }: NavbarProps) {
               Directory
             </Button>
           </Link>
+
+          {/* Dark / Light Mode Toggle */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            title={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-label="Toggle dark mode"
+            className="w-9 h-9 flex items-center justify-center text-ink-muted hover:text-ink hover:bg-panel-sunk rounded-lg transition-colors"
+          >
+            <Moon className="w-5 h-5 dark:hidden" />
+            <Sun className="w-5 h-5 hidden dark:block text-amber" />
+          </button>
 
           {/* Messages / Direct Chats */}
           <Link
